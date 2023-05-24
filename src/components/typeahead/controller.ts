@@ -5,10 +5,15 @@ import type {
     TypeaheadSearchResults,
 } from "@/components/typeahead/engine";
 
+/* eslint-disable-next-line @typescript-eslint/no-explicit-any --
+ * `any` is used here to express any function, and is only used in the `RecursivePartial` type definition.
+ **/
+type ObjectNotFunction<T> = T extends object ? (T extends (...args: any[]) => any ? never : T) : never;
+
 type RecursivePartial<T> = {
     [P in keyof T]?: T[P] extends (infer U)[]
         ? RecursivePartial<U>[]
-        : T[P] extends object
+        : T[P] extends ObjectNotFunction<T[P]>
         ? RecursivePartial<T[P]>
         : T[P];
 };
