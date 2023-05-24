@@ -38,5 +38,12 @@ module.exports = {
                 ],
             },
         },
+        {
+            files: ["test/components/spinning-wheel/**/*.test.ts"],
+            rules: {
+                // Only warn on @ts-ignore and @ts-nocheck in SpinningWheel test files
+                "@typescript-eslint/ban-ts-comment": "warn",
+            },
+        },
     ],
 };

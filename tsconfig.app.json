@@ -1,12 +1,13 @@
 {
     "extends": "@vue/tsconfig/tsconfig.web.json",
-    "include": ["env.d.ts", "src/**/*", "src/**/*.vue"],
-    "exclude": ["src/**/__tests__/*"],
+    "include": ["env.d.ts", "src/**/*.ts", "src/**/*.vue", "test/**/*.js", "test/**/*.test.ts"],
     "compilerOptions": {
+        "allowJs": true,
         "composite": true,
         "baseUrl": ".",
         "paths": {
-            "@/*": ["./src/*"]
+            "@/*": ["./src/*"],
+            "gsap/*": ["node_modules/gsap/types/*"]
         }
     }
 }

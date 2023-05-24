@@ -4,6 +4,7 @@ import { onMounted } from "vue";
 
 import FilterMenu from "@/components/filter-menu/FilterMenu.vue";
 import FilterMenuToggle from "@/components/filter-menu/FilterMenuToggle.vue";
+import SpinningWheel from "@/components/spinning-wheel/SpinningWheel.vue";
 import { useFilterStore } from "@/stores/filterStore";
 
 function isLargeDevice(): boolean {
@@ -40,10 +41,11 @@ onMounted(() => {
     </div>
     <div class="row">
         <FilterMenu :filter-menu-id="filterMenuId" :show-filter-menu="isLargeDevice()" />
-    </div>
-
-    <div class="row">
-        <div class="col"></div>
+        <div class="col">
+            <div class="row justify-content-center">
+                <SpinningWheel />
+            </div>
+        </div>
     </div>
 </template>
 

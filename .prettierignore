@@ -1,3 +1,12 @@
 # Restaurant data
-data/restaurants/
+public/data/restaurants/
 testdata/restaurants/
+
+# Compiled assets
+dist/
+
+# Coverage output
+coverage/
+
+# Winwheel.js - leave as exact original version
+test/components/spinning-wheel/Winwheel.js
