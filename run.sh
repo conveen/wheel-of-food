@@ -41,11 +41,22 @@ run-push-base() {
 }
 
 run-in-container() {
+    local COMMAND="${1}"
     # If input device is not a TTY don't run with `-it` flags
     local INTERACTIVE_FLAGS="$(test -t 0 && echo '-it' || echo '')"
+    # Expose ports on localhost for specific commands
+    local PORT_FLAGS=''
+    if [ "${COMMAND}" = "dev" ]
+    then
+        PORT_FLAGS='-p 127.0.0.1:5173:5173'
+    elif [ "${COMMAND}" = "preview" ]
+    then
+        PORT_FLAGS='-p 127.0.0.1:4173:4173'
+    fi
     ${CONTAINER_RUNTIME} run \
 		--rm \
          ${INTERACTIVE_FLAGS} \
+         ${PORT_FLAGS} \
 		-u ${USERNAME} \
         -v /var/run/docker.sock:/var/run/docker.sock \
 		-v $(pwd):/project \
@@ -105,6 +116,11 @@ run-clean() {
         dist/    
 }
 
+run-dev() {
+    info "Running dev server"
+    npm run dev
+}
+
 run-exec() {
     info "Running command: ${*}"
     ${@}
@@ -139,6 +155,11 @@ run-make-docs() {
     error "make-docs command not yet implemented"
 }
 
+run-preview() {
+    info "Running server to preview production build"
+    npm run preview
+}
+
 run-publish() {
     error "publish command not yet implemented"
 }
@@ -171,11 +192,13 @@ print-usage() {
     echo "build-base        build the build container image"
     echo "check             type check code with tsc"
     echo "clean             remove build artifacts"
+    echo "dev               run dev server"
     echo "exec              execute arbitrary shell commands"
     echo "fmt               format code with Prettier"
     echo "init              initialize repository (should only be run once)"
     echo "lint              lint code with ESLint"
     echo "make-docs         not yet implemented"
+    echo "preview           run server to preview production build"
     echo "publish           not yet implemented"
     echo "push-base         push build container image to registry"
     echo "shell             start Bash shell"
