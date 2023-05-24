@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import PrimaryNavbar from "./components/PrimaryNavbar.vue";
-import WheelOfFood from "./components/WheelOfFood.vue";
+import PrimaryNavbar from "@/components/PrimaryNavbar.vue";
+import WheelOfFood from "@/components/WheelOfFood.vue";
+import { useColorPaletteStore } from "@/stores/colorPaletteStore";
+
+const colorPaletteStore = useColorPaletteStore();
 </script>
 
 <template>
-    <div class="app-container">
+    <div class="app-container" :style="colorPaletteStore.appContainer">
         <div class="container-fluid">
             <div class="row">
                 <div class="col">
