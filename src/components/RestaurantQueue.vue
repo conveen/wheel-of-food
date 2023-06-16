@@ -31,7 +31,7 @@ const restaurantLruQueueStore = useRestaurantLruQueueStore();
                                 v-if="restaurant.websiteLink !== null"
                                 data-toggle="tooltip"
                                 data-placement="bottom"
-                                title="This restaurant does not accept reservations, use the link to view its website."
+                                title="This restaurant does not accept reservations, click the link to view the website."
                             >
                                 <InformationIcon />
                             </a>
