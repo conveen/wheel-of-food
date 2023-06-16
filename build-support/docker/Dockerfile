@@ -1,16 +1,18 @@
 # Base, language-agnostic image with Bash shell and new user
-FROM alpine:latest AS base
+FROM ubuntu:jammy AS base
 
 ARG UID
 ARG USERNAME
 
 # Update base packages
-RUN apk update && \
-    apk upgrade
+RUN DEBIAN_FRONTEND=noninteractive \
+    apt update && \
+    apt upgrade -y
 
 # Add Bash
 # Used as shell for new user.
-RUN apk add --no-cache bash
+RUN DEBIAN_FRONTEND=noninteractive \
+    apt install -y bash
 
 # Copy common shell scripts
 COPY build-support/shell/ /build-support/shell/

@@ -11,6 +11,7 @@ set -eu
 if [ -d /build-support ]
 then
     . ~/.bashrc
+    . /home/dev/.asdf/asdf.sh
     BUILD_SUPPORT_ROOT="/build-support"
 else
     BUILD_SUPPORT_ROOT="./build-support"
@@ -195,6 +196,7 @@ print-usage() {
     echo "dev               run dev server"
     echo "exec              execute arbitrary shell commands"
     echo "fmt               format code with Prettier"
+    echo "fmt-check         check code format with Prettier"
     echo "init              initialize repository (should only be run once)"
     echo "lint              lint code with ESLint"
     echo "make-docs         not yet implemented"

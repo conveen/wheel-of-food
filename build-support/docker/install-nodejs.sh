@@ -12,20 +12,14 @@ then
 fi
 
 
-apk add --no-cache \
-    libc-dev \
-    musl-dev \
-    g++ \
-    gcc \
-    linux-headers \
+apt install -y \
+    build-essential \
     make \
-    openssl \
+    libssl-dev \
+    pkg-config \
     python3 \
-    py3-pip
+    python3-pip
 
 sudo -Hiu $USERNAME bash -c '${HOME}/.asdf/bin/asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git'
-# Must source ~/.asdf/asdf.sh because the NodeJS installation script relies on asdf being in $PATH
-# Running list all nodejs is required, I think because the available versions are lazy-loaded
-sudo -Hiu $USERNAME bash -c 'source ${HOME}/.asdf/asdf.sh && ${HOME}/.asdf/bin/asdf list all nodejs'
-# ASDF_NODEJS_FORCE_COMPILE=1 required on Alpine Linux
-sudo -Hiu $USERNAME bash -c 'source ${HOME}/.asdf/asdf.sh && ASDF_NODEJS_FORCE_COMPILE=1 ${HOME}/.asdf/bin/asdf install nodejs 18.8.0'
+# Version must match .tool-versions
+sudo -Hiu $USERNAME bash -c 'source ${HOME}/.asdf/asdf.sh && ${HOME}/.asdf/bin/asdf install nodejs 18.16.0'

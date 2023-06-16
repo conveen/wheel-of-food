@@ -1,3 +1,6 @@
+# GitHub config file
+.github/
+
 # Restaurant data
 public/data/restaurants/
 testdata/restaurants/

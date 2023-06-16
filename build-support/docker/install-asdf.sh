@@ -12,7 +12,7 @@ then
 fi
 
 info "Installing asdf dependencies"
-apk add --no-cache curl git
+DEBIAN_FRONTEND=noninteractive apt install -y curl git
 
 info "Installing asdf"
 sudo -Hiu $USERNAME bash -c 'git clone https://github.com/asdf-vm/asdf.git $HOME/.asdf'

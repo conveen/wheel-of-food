@@ -17,15 +17,15 @@ then
     exit 1
 fi
 
-apk add --no-cache sudo 
+DEBIAN_FRONTEND=noninteractive apt install -y sudo 
 
 if ! ( getent passwd "${USERNAME}" )
 then
     adduser \
-        -h "/home/${USERNAME}" \
-        -s /bin/bash \
-        -u ${UID} \
-        -D \
+        --home "/home/${USERNAME}" \
+        --shel /bin/bash \
+        --uid ${UID} \
+        --disabled-password \
         ${USERNAME}
     passwd -d ${USERNAME}
     info "Added user ${USERNAME} with id ${UID}"
