@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUpdated } from "vue";
 
+import type { SegmentWithIdx } from "@/components/spinning-wheel/animation";
 import { Segment } from "@/components/spinning-wheel/segment";
 import { SpinningWheel } from "@/components/spinning-wheel/spinningWheel";
 import { useColorPaletteStore } from "@/stores/colorPaletteStore";
@@ -19,14 +20,29 @@ const filterStore = useFilterStore();
 const restaurantLruQueueStore = useRestaurantLruQueueStore();
 
 /* Update restaurant queue when wheel finishes spinning.
-*/
-function spinningWheelCallbackFinished(segmentWithIdx: SegmentWithIdx): void {
+ */
+function spinningWheelCallbackFinished(segmentWithIdx: SegmentWithIdx | null): void {
+    if (segmentWithIdx === null) {
+        console.debug("No segment provided to wheel spin finished callback");
+        return;
+    }
+
     const { idx } = segmentWithIdx;
-    const restaurant = filterStore.filteredRestaurants[idx];
-    console.debug(`Updating restaurant queue with ${restaurant.name}`);
-    restaurantLruQueueStore.insert(restaurant);
-    // TODO: Consider implementing via store instead of JQuery
-    $(`#${props.restaurantModalId}`).modal("show");
+    const restaurant = filterStore.filteredRestaurants?.at(idx);
+    if (restaurant !== undefined) {
+        console.debug(`Updating restaurant queue with ${restaurant.name}`);
+        restaurantLruQueueStore.insert(restaurant);
+        // TODO: Consider implementing via store instead of JQuery
+        /* eslint-disable @typescript-eslint/ban-ts-comment,no-undef --
+         * JQuery is already loaded by Bootstrap, using this to show modal
+         * without re-implementing the show modal semantics that JQuery already handles.
+         */
+        //@ts-ignore
+        $(`#${props.restaurantModalId}`).modal("show");
+        /* eslint-enable @typescript-eslint/ban-ts-comment,no-undef */
+    } else {
+        console.debug("No restaurants in filtered list");
+    }
 }
 
 const wheel = new SpinningWheel(

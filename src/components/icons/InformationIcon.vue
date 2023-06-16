@@ -9,7 +9,6 @@ const paths = [
         },
     },
 ];
-
 </script>
 
 <template>

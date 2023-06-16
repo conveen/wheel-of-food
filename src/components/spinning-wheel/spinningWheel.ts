@@ -1,7 +1,7 @@
 import gsap from "gsap";
 
 import { Animation } from "./animation";
-import type { AnimationProps } from "./animation";
+import type { AnimationProps, SegmentWithIdx } from "./animation";
 import { Pins } from "./pins";
 import type { PinsProps } from "./pins";
 import { PointerGuide } from "./pointerGuide";
@@ -14,7 +14,6 @@ import type {
     TextAlignment,
     TextDirection,
     TextOrientation,
-    SegmentWithIdx,
 } from "./segment";
 import * as utils from "./utils";
 

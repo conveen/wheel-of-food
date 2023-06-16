@@ -5,9 +5,9 @@ import type {
     AnimationDirection,
     AnimationProps,
     AnimationType,
+    SegmentWithIdx,
     SetForTypeProps,
 } from "@/components/spinning-wheel/animation";
-import type { Segment } from "@/components/spinning-wheel/segment";
 import type { SpinToStopTestContext } from "./spinToStopTestContext";
 
 describe("Animation", () => {
@@ -37,7 +37,7 @@ describe("Animation", () => {
         [
             "callbackFinished",
             {
-                callbackFinished: (_segment: Segment | null) => {
+                callbackFinished: (_segmentWithIdx: SegmentWithIdx | null) => {
                     console.log("callbackFinished");
                 },
             },

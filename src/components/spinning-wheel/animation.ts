@@ -37,7 +37,7 @@ export interface AnimationProps {
 export class Animation {
     public callbackAfter?: VoidFunc;
     public callbackBefore?: VoidFunc;
-    public callbackFinished?: (segment: Segment | null) => void;
+    public callbackFinished?: (segmentWithIdx: SegmentWithIdx | null) => void;
     public clearTheCanvas?: boolean;
     public direction: AnimationDirection;
     public duration: number;

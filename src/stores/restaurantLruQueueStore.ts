@@ -23,27 +23,27 @@ export const useRestaurantLruQueueStore = defineStore("restaurantLruQueue", {
         trackingSet: new Set(),
     }),
 
-    getters: {
-        latestRestaurant(): Restaurant | null {
+    actions: {
+        getLatestRestaurant(): Restaurant | null {
             return this.peek();
         },
 
-        latestRestaurantMapsUrl(): string | null {
-            const latestRestaurant = this.peek();
+        getLatestRestaurantMapsUrl(): string | null {
+            const latestRestaurant = this.getLatestRestaurant();
             if (latestRestaurant === null) {
                 return null;
             }
 
-            const query = encodeURIComponent(`${latestRestaurant.name} in ${latestRestaurant.neighborhood} ${latestRestaurant.city} ${latestRestaurant.state}`);
+            const query = encodeURIComponent(
+                `${latestRestaurant.name} in ${latestRestaurant.neighborhood} ${latestRestaurant.city} ${latestRestaurant.state}`
+            );
             return `https://www.google.com/maps/search/?api=1&query=${query}`;
         },
 
-        reversedQueue(): Restaurant[] {
+        getQueue(): Restaurant[] {
             return this.queue.slice().reverse();
         },
-    },
 
-    actions: {
         clear(): void {
             this.queue.length = 0;
             this.trackingSet.clear();
@@ -67,18 +67,13 @@ export const useRestaurantLruQueueStore = defineStore("restaurantLruQueue", {
         },
 
         peek(): Restaurant | null {
-            const latestRestaurant = this.queue.at(-1);
-            if (latestRestaurant === undefined) {
-                return null;
-            }
-
-            return latestRestaurant;
+            return this.queue.at(-1) || null;
         },
 
         pop(): Restaurant | null {
             const restaurant = this.queue.pop();
             if (restaurant === undefined) {
-                return undefined;
+                return null;
             }
             this.trackingSet.delete(genUniqueHashforRestaurant(restaurant));
             return restaurant;

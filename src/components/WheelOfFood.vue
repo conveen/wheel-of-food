@@ -43,8 +43,7 @@ onMounted(() => {
     </div>
     <div class="row">
         <FilterMenu :filter-menu-id="filterMenuId" :show-filter-menu="isLargeDevice()" />
-        <div class="col-md-0 col-lg-3">
-        </div>
+        <div class="col-md-0 col-lg-3"></div>
         <div class="col-md-12 col-lg-6">
             <div class="row justify-content-center">
                 <SpinningWheel restaurant-modal-id="restaurantModal" />
