@@ -21,30 +21,28 @@ const restaurantLruQueueStore = useRestaurantLruQueueStore();
                     v-for="restaurant in restaurantLruQueueStore.getQueue()"
                     :key="genUniqueHashforRestaurant(restaurant)"
                 >
-                    <a v-if="restaurant.reservationLink !== null" :href="restaurant.reservationLink" target="_blank">
-                        {{ restaurant.name }}
-                    </a>
-                    <a v-else :href="restaurant.websiteLink || undefined" target="_blank">
-                        {{ restaurant.name }}
-                        <span class="restaurant-queue-icon">
-                            <a
-                                v-if="restaurant.websiteLink !== null"
-                                data-toggle="tooltip"
-                                data-placement="bottom"
-                                title="This restaurant does not accept reservations, click the link to view the website."
-                            >
-                                <InformationIcon />
-                            </a>
-                            <a
-                                v-else
-                                data-toggle="tooltip"
-                                data-placement="bottom"
-                                title="This restaurant does not accept reservations and has no website."
-                            >
-                                <InformationIcon />
-                            </a>
-                        </span>
-                    </a>
+                    <a :href="restaurant.reservationLink || restaurant.websiteLink || undefined" target="_blank">{{
+                        restaurant.name
+                    }}</a>
+                    ({{ restaurant.neighborhood }})
+                    <span v-if="restaurant.reservationLink === null" class="restaurant-queue-icon">
+                        <a
+                            v-if="restaurant.websiteLink !== null"
+                            data-toggle="tooltip"
+                            data-placement="bottom"
+                            title="This restaurant does not accept reservations, click the link to view the website."
+                        >
+                            <InformationIcon />
+                        </a>
+                        <a
+                            v-else
+                            data-toggle="tooltip"
+                            data-placement="bottom"
+                            title="This restaurant does not accept reservations and has no website."
+                        >
+                            <InformationIcon />
+                        </a>
+                    </span>
                 </li>
             </ul>
         </div>
