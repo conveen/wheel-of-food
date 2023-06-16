@@ -8,6 +8,11 @@ export type AnimationType = "spinOngoing" | "spinToStop" | "spinAndBack" | "cust
 
 export type AnimationDirection = "clockwise" | "anti-clockwise";
 
+export interface SegmentWithIdx {
+    idx: number;
+    segment: Segment;
+}
+
 export interface SetForTypeProps {
     pointerAngle: number;
 }
@@ -15,7 +20,7 @@ export interface SetForTypeProps {
 export interface AnimationProps {
     callbackAfter?: VoidFunc;
     callbackBefore?: VoidFunc;
-    callbackFinished?: (segment: Segment | null) => void;
+    callbackFinished?: (segmentWithIdx: SegmentWithIdx | null) => void;
     clearTheCanvas?: boolean;
     direction?: AnimationDirection;
     duration?: number;

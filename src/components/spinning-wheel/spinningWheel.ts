@@ -14,6 +14,7 @@ import type {
     TextAlignment,
     TextDirection,
     TextOrientation,
+    SegmentWithIdx,
 } from "./segment";
 import * as utils from "./utils";
 
@@ -300,10 +301,13 @@ export class SpinningWheel {
         return null;
     }
 
-    getChosenSegment(): Segment | null {
+    getChosenSegmentWithIdx(): SegmentWithIdx | null {
         const chosenSegmentIdx = this.getChosenSegmentIdx();
         if (chosenSegmentIdx !== null) {
-            return this.segments[chosenSegmentIdx];
+            return {
+                idx: chosenSegmentIdx,
+                segment: this.segments[chosenSegmentIdx],
+            };
         }
 
         return null;
@@ -584,9 +588,10 @@ export class SpinningWheel {
             this.responsiveState.canvasHeight = this.canvas!.height;
             this.responsiveState.canvasWidth = this.canvas!.width;
 
+            const thisResize = this.resize.bind(this);
             if (!this.responsiveState.setResponsiveCallbacks) {
-                window.addEventListener("load", (_: Event) => this.resize());
-                window.addEventListener("resize", (_: Event) => this.resize());
+                window.addEventListener("load", (_: Event) => thisResize());
+                window.addEventListener("resize", (_: Event) => thisResize());
                 this.responsiveState.setResponsiveCallbacks = true;
             }
         }
@@ -595,7 +600,7 @@ export class SpinningWheel {
     private onCompleteAnimation(triggerCallback: boolean): void {
         if (triggerCallback) {
             if (this.animation.callbackFinished) {
-                this.animation.callbackFinished(this.getChosenSegment());
+                this.animation.callbackFinished(this.getChosenSegmentWithIdx());
             }
         }
     }
@@ -629,6 +634,7 @@ export class SpinningWheel {
                 ease: this.animation.easing,
                 onUpdate: this.onUpdateAnimation.bind(this),
                 onComplete: this.onCompleteAnimation.bind(this),
+                onCompleteParams: [true],
                 repeat: this.animation.repeat,
                 yoyo: this.animation.yoyo,
             };
