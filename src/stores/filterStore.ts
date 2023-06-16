@@ -17,12 +17,6 @@ export enum MealType {
     Drinks = "drinks",
 }
 
-export enum ReservationSite {
-    OpenTable = "OpenTable",
-    Resy = "Resy",
-    Tock = "Tock",
-}
-
 export interface Restaurant {
     name: string;
     country: string;
@@ -32,8 +26,8 @@ export interface Restaurant {
     cuisine: string;
     price: DollarSigns;
     mealTypes: MealType[];
-    reservationSite: ReservationSite;
-    reservationLink: string;
+    websiteLink: string | null;
+    reservationLink: string | null;
     labels: string[];
 }
 

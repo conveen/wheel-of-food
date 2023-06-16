@@ -4,6 +4,8 @@ import { onMounted } from "vue";
 
 import FilterMenu from "@/components/filter-menu/FilterMenu.vue";
 import FilterMenuToggle from "@/components/filter-menu/FilterMenuToggle.vue";
+import RestaurantModal from "@/components/RestaurantModal.vue";
+import RestaurantQueue from "@/components/RestaurantQueue.vue";
 import SpinningWheel from "@/components/spinning-wheel/SpinningWheel.vue";
 import { useFilterStore } from "@/stores/filterStore";
 
@@ -41,12 +43,18 @@ onMounted(() => {
     </div>
     <div class="row">
         <FilterMenu :filter-menu-id="filterMenuId" :show-filter-menu="isLargeDevice()" />
-        <div class="col">
+        <div class="col-md-0 col-lg-3">
+        </div>
+        <div class="col-md-12 col-lg-6">
             <div class="row justify-content-center">
-                <SpinningWheel />
+                <SpinningWheel restaurant-modal-id="restaurantModal" />
             </div>
         </div>
+        <div class="col-md-12 col-lg-3">
+            <RestaurantQueue />
+        </div>
     </div>
+    <RestaurantModal restaurant-modal-id="restaurantModal" />
 </template>
 
 <style>

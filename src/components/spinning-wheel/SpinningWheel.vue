@@ -5,14 +5,34 @@ import { Segment } from "@/components/spinning-wheel/segment";
 import { SpinningWheel } from "@/components/spinning-wheel/spinningWheel";
 import { useColorPaletteStore } from "@/stores/colorPaletteStore";
 import { useFilterStore } from "@/stores/filterStore";
+import { useRestaurantLruQueueStore } from "@/stores/restaurantLruQueueStore";
 import type { Restaurant } from "@/stores/filterStore";
+
+interface SpinningWheelProps {
+    restaurantModalId: string;
+}
+
+const props = defineProps<SpinningWheelProps>();
 
 const colorPaletteStore = useColorPaletteStore();
 const filterStore = useFilterStore();
+const restaurantLruQueueStore = useRestaurantLruQueueStore();
+
+/* Update restaurant queue when wheel finishes spinning.
+*/
+function spinningWheelCallbackFinished(segmentWithIdx: SegmentWithIdx): void {
+    const { idx } = segmentWithIdx;
+    const restaurant = filterStore.filteredRestaurants[idx];
+    console.debug(`Updating restaurant queue with ${restaurant.name}`);
+    restaurantLruQueueStore.insert(restaurant);
+    // TODO: Consider implementing via store instead of JQuery
+    $(`#${props.restaurantModalId}`).modal("show");
+}
 
 const wheel = new SpinningWheel(
     {
         animation: {
+            callbackFinished: spinningWheelCallbackFinished,
             duration: 3,
             type: "spinToStop",
         },
