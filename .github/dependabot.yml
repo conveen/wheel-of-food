@@ -1,0 +1,21 @@
+version: 2
+
+# See: https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuring-dependabot-version-updates
+# for Dependabot config documentation
+updates:
+
+  # Project dependencies
+  - package-ecosystem: "npm"
+    # Path to package.json and lock files
+    # All package files are in the root of the repo
+    directory: "/"
+    # Schedule to run Dependabot
+    # Check the npm registry for updates every day (weekdays)
+    schedule:
+      interval: "weekly"
+
+    # Build container
+  - package-ecosystem: "docker"
+    directory: "/build-support/docker/"
+    schedule:
+      interval: "weekly"
