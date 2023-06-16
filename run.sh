@@ -11,7 +11,7 @@ set -eu
 if [ -d /build-support ]
 then
     . ~/.bashrc
-    . /home/dev/.asdf/asdf.sh
+    . ${HOME}/.asdf/asdf.sh
     BUILD_SUPPORT_ROOT="/build-support"
 else
     BUILD_SUPPORT_ROOT="./build-support"
