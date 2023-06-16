@@ -21,72 +21,70 @@ const restaurantLruQueueStore = useRestaurantLruQueueStore();
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
-                        <div
-                            v-if="
-                                restaurantLruQueueStore.getLatestRestaurant()?.reservationLink !== null &&
-                                restaurantLruQueueStore.getLatestRestaurant()?.websiteLink !== null
-                            "
-                        >
-                            Trust the wheel, make a
-                            <a
-                                :href="restaurantLruQueueStore.getLatestRestaurant()?.reservationLink || undefined"
-                                target="_blank"
-                                >reservation</a
-                            >. If you need more information before deciding, or are one of those people that needs to
-                            review the menu, check out the
-                            <a
-                                :href="restaurantLruQueueStore.getLatestRestaurant()?.websiteLink || undefined"
-                                target="_blank"
-                                >website</a
-                            >. Need directions? See the location on
-                            <a :href="restaurantLruQueueStore.getLatestRestaurantMapsUrl() || undefined" target="_blank"
-                                >Google Maps</a
-                            >.
-                        </div>
-                        <div
-                            v-else-if="
-                                restaurantLruQueueStore.getLatestRestaurant()?.reservationLink !== null &&
-                                restaurantLruQueueStore.getLatestRestaurant()?.websiteLink === null
-                            "
-                        >
-                            Trust the wheel, make a
-                            <a
-                                :href="restaurantLruQueueStore.getLatestRestaurant()?.reservationLink || undefined"
-                                target="_blank"
-                                >reservation</a
-                            >. {{ restaurantLruQueueStore.getLatestRestaurant()?.name }} does not have a website, but we
-                            are pretty sure it exists. Need directions? See the location on
-                            <a :href="restaurantLruQueueStore.getLatestRestaurantMapsUrl() || undefined" target="_blank"
-                                >Google Maps</a
-                            >.
-                        </div>
-                        <div
-                            v-else-if="
-                                restaurantLruQueueStore.getLatestRestaurant()?.reservationLink === null &&
-                                restaurantLruQueueStore.getLatestRestaurant()?.websiteLink !== null
-                            "
-                        >
-                            {{ restaurantLruQueueStore.getLatestRestaurant()?.name }} does not accept reservations, but
-                            trust the wheel. If you want to call before deciding, or are one of those people that needs
-                            to review the menu, check out the
-                            <a
-                                :href="restaurantLruQueueStore.getLatestRestaurant()?.websiteLink || undefined"
-                                target="_blank"
-                                >website</a
-                            >. Need directions? See the location on
-                            <a :href="restaurantLruQueueStore.getLatestRestaurantMapsUrl() || undefined" target="_blank"
-                                >Google Maps</a
-                            >.
-                        </div>
-                        <div v-else>
-                            {{ restaurantLruQueueStore.getLatestRestaurant()?.name }} does not accept reservations and
-                            has no wesbite. Does it even exist? Only one way to find out - go check it out and let us
-                            know. Need directions? See the location on
-                            <a :href="restaurantLruQueueStore.getLatestRestaurantMapsUrl() || undefined" target="_blank"
-                                >Google Maps</a
-                            >.
-                        </div>
+                    <div
+                        v-if="
+                            restaurantLruQueueStore.getLatestRestaurant()?.reservationLink !== null &&
+                            restaurantLruQueueStore.getLatestRestaurant()?.websiteLink !== null
+                        "
+                    >
+                        Trust the wheel, make a
+                        <a
+                            :href="restaurantLruQueueStore.getLatestRestaurant()?.reservationLink || undefined"
+                            target="_blank"
+                            >reservation</a
+                        >. If you need more information before deciding, or are one of those people that needs to
+                        review the menu, check out the
+                        <a
+                            :href="restaurantLruQueueStore.getLatestRestaurant()?.websiteLink || undefined"
+                            target="_blank"
+                            >website</a
+                        >. Need directions? See the location on
+                        <a :href="restaurantLruQueueStore.getLatestRestaurantMapsUrl() || undefined" target="_blank"
+                            >Google Maps</a
+                        >.
+                    </div>
+                    <div
+                        v-else-if="
+                            restaurantLruQueueStore.getLatestRestaurant()?.reservationLink !== null &&
+                            restaurantLruQueueStore.getLatestRestaurant()?.websiteLink === null
+                        "
+                    >
+                        Trust the wheel, make a
+                        <a
+                            :href="restaurantLruQueueStore.getLatestRestaurant()?.reservationLink || undefined"
+                            target="_blank"
+                            >reservation</a
+                        >. {{ restaurantLruQueueStore.getLatestRestaurant()?.name }} does not have a website, but we
+                        are pretty sure it exists. Need directions? See the location on
+                        <a :href="restaurantLruQueueStore.getLatestRestaurantMapsUrl() || undefined" target="_blank"
+                            >Google Maps</a
+                        >.
+                    </div>
+                    <div
+                        v-else-if="
+                            restaurantLruQueueStore.getLatestRestaurant()?.reservationLink === null &&
+                            restaurantLruQueueStore.getLatestRestaurant()?.websiteLink !== null
+                        "
+                    >
+                        {{ restaurantLruQueueStore.getLatestRestaurant()?.name }} does not accept reservations, but
+                        trust the wheel. If you want to call before deciding, or are one of those people that needs
+                        to review the menu, check out the
+                        <a
+                            :href="restaurantLruQueueStore.getLatestRestaurant()?.websiteLink || undefined"
+                            target="_blank"
+                            >website</a
+                        >. Need directions? See the location on
+                        <a :href="restaurantLruQueueStore.getLatestRestaurantMapsUrl() || undefined" target="_blank"
+                            >Google Maps</a
+                        >.
+                    </div>
+                    <div v-else>
+                        {{ restaurantLruQueueStore.getLatestRestaurant()?.name }} does not accept reservations and
+                        has no wesbite. Does it even exist? Only one way to find out - go check it out and let us
+                        know. Need directions? See the location on
+                        <a :href="restaurantLruQueueStore.getLatestRestaurantMapsUrl() || undefined" target="_blank"
+                            >Google Maps</a
+                        >.
                     </div>
                 </div>
                 <div class="modal-footer restaurant-modal-footer">
