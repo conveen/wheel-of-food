@@ -12,7 +12,7 @@
         "type-check": "vue-tsc --noEmit -p tsconfig.vitest.json --composite false"
     },
     "dependencies": {
-        "axios": "^0.27.2",
+        "axios": "^1.4.0",
         "bootstrap": "^4.6.0",
         "gsap": "^3.11.0",
         "jquery": "^3.6.0",
