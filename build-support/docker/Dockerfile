@@ -27,7 +27,7 @@ RUN UID=$UID \
     USERNAME=$USERNAME \
     build-support/docker/adduser.sh
 
-# Base image for using NPM and JS
+# Base image for using NPM, Node, and Terraform for deployment
 # Uses the asdf-vm project to manage tool installations
 FROM base AS js_base
 
@@ -43,6 +43,14 @@ RUN USERNAME=$USERNAME \
 COPY build-support/docker/install-nodejs.sh /build-support/docker/
 RUN USERNAME=$USERNAME \
     build-support/docker/install-nodejs.sh
+
+# Install Terraform
+COPY build-support/docker/install-terraform.sh /build-support/docker/
+RUN build-support/docker/install-terraform.sh
+
+# Install AWS CLI
+COPY build-support/docker/install-aws-cli.sh /build-support/docker/
+RUN build-support/docker/install-aws-cli.sh
 
 
 FROM js_base as build

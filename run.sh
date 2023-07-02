@@ -62,6 +62,12 @@ run-in-container() {
         -v /var/run/docker.sock:/var/run/docker.sock \
 		-v $(pwd):/project \
 		-w /project \
+        -e AWS_ACCESS_KEY_ID \
+        -e AWS_SECRET_ACCESS_KEY \
+        -e AWS_SESSION_TOKEN \
+        -e CLOUDFLARE_API_KEY \
+        -e CLOUDFLARE_API_TOKEN \
+        -e CLOUDFLARE_EMAIL \
 		${BUILD_IMAGE_URL}:${BUILD_IMAGE_TAG} \
         --local "${@}"
 }
@@ -162,7 +168,25 @@ run-preview() {
 }
 
 run-publish() {
-    error "publish command not yet implemented"
+    local DEPLOY_ENVIRONMENT="${1:-staging}"
+
+    run-build
+
+    local CF_ACCOUNT_ID="cae96dbcbc52802de1148117123c6482"
+    if [ ${DEPLOY_ENVIRONMENT} = "staging" ]
+    then
+        local BUCKET_NAME="wheeloffood-codestoragebucket-staging"
+    elif [ ${DEPLOY_ENVIRONMENT} = "prod" ]
+    then
+        local BUCKET_NAME="wheeloffood-codestoragebucket-prod"
+    else
+        error "Unrecognized environment ${DEPLOY_ENVIRONMENT}"
+        exit 1
+    fi
+
+    info "Publishing to ${DEPLOY_ENVIRONMENT}"
+    aws --endpoint-url "https://${CF_ACCOUNT_ID}.r2.cloudflarestorage.com" \
+        s3 cp --recursive dist/ "s3://${BUCKET_NAME}/"
 }
 
 run-shell() {
