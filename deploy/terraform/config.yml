@@ -1,0 +1,17 @@
+global:
+
+stages:
+
+  staging:
+    account_id: cae96dbcbc52802de1148117123c6482
+    code_storage_bucket:
+      name: "wheeloffood-codestoragebucket-staging"
+      location: enam 
+    zone: "wofapp.io"
+
+  prod:
+    account_id: cae96dbcbc52802de1148117123c6482
+    code_storage_bucket:
+      name: "wheeloffood-codestoragebucket-prod"
+      location: enam 
+    zone: "wofapp.io"

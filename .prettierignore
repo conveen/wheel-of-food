@@ -16,3 +16,8 @@ coverage/
 
 # Winwheel.js - leave as exact original version
 test/components/spinning-wheel/Winwheel.js
+
+# Terraform state and lock files
+deploy/terraform/**/.terraform/
+deploy/terraform/**/.terraform.lock.hcl
+deploy/terraform/**/terraform.tfstate*
