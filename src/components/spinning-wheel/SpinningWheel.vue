@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import "bootstrap";
+import $ from "jquery";
 import { onMounted, onUpdated } from "vue";
 
 import type { SegmentWithIdx } from "@/components/spinning-wheel/animation";
@@ -32,14 +34,7 @@ function spinningWheelCallbackFinished(segmentWithIdx: SegmentWithIdx | null): v
     if (restaurant !== undefined) {
         console.debug(`Updating restaurant queue with ${restaurant.name}`);
         restaurantLruQueueStore.insert(restaurant);
-        // TODO: Consider implementing via store instead of JQuery
-        /* eslint-disable @typescript-eslint/ban-ts-comment,no-undef --
-         * JQuery is already loaded by Bootstrap, using this to show modal
-         * without re-implementing the show modal semantics that JQuery already handles.
-         */
-        //@ts-ignore
         $(`#${props.restaurantModalId}`).modal("show");
-        /* eslint-enable @typescript-eslint/ban-ts-comment,no-undef */
     } else {
         console.debug("No restaurants in filtered list");
     }
