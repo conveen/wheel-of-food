@@ -1,6 +1,9 @@
 # GitHub config files
 .github/
 
+# Terraform deployment files
+deploy/terraform/
+
 # Restaurant data
 public/data/restaurants/
 testdata/restaurants/
