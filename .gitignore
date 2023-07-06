@@ -2,14 +2,14 @@
 **/*.log
 
 # Node modules
-node_modules/
+**/node_modules/
 
 # Build/test artifacts
-dist/
-dist-ssr/
-coverage/
-cypress/videos/
-cypress/screenshots/
+**/dist/
+**/dist-ssr/
+**/coverage/
+**/cypress/videos/
+**/cypress/screenshots/
 
 # Terraform state and lock files
 deploy/terraform/**/.terraform/
