@@ -2,7 +2,7 @@
 
 set -e
 
-. /build-support/shell/common/log.sh
+. /tmp/shell/common/log.sh
 
 HASHICORP_GPG_KEY_FILEPATH="/usr/share/keyrings/hashicorp-archive-keyring.gpg"
 

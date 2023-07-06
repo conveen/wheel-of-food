@@ -2,7 +2,7 @@
 
 set -e
 
-. /build-support/shell/common/log.sh
+. /tmp/shell/common/log.sh
 
 apt update && \
     apt install -y unzip groff

@@ -7,39 +7,20 @@ set -eu
 ###################
 
 # Check if running in build container or locally
-# to import from correct path
-if [ -d /build-support ]
+if [ -f /run/running-in-container ]
 then
     . ~/.bashrc
     . ${HOME}/.asdf/asdf.sh
-    BUILD_SUPPORT_ROOT="/build-support"
-else
-    BUILD_SUPPORT_ROOT="../build-support"
 fi
+BUILD_SUPPORT_ROOT="../build-support"
 . "${BUILD_SUPPORT_ROOT}/shell/run/config.sh"
 . "${BUILD_SUPPORT_ROOT}/shell/common/log.sh"
+. "${BUILD_SUPPORT_ROOT}/shell/common/command-utils.sh"
 
 
 ###############################
 ##### Container Utilities #####
 ###############################
-
-run-build-base() {
-    ${CONTAINER_RUNTIME} build \
-        --target "${BUILD_TARGET_STAGE}" \
-        -t "${BUILD_IMAGE_URL}:${BUILD_IMAGE_TAG}" \
-        -f ${BUILD_SUPPORT_ROOT}/docker/Dockerfile \
-        --build-arg UID="${USERID}" \
-        --build-arg USERNAME="${USERNAME}" \
-        "${@}" \
-        ../
-}
-
-run-push-base() {
-    ${CONTAINER_RUNTIME} push \
-        "${@}" \
-        "${BUILD_IMAGE_URL}:${BUILD_IMAGE_TAG}"
-}
 
 run-in-container() {
     local COMMAND="${1}"
@@ -54,43 +35,26 @@ run-in-container() {
     then
         PORT_FLAGS='-p 127.0.0.1:4173:4173'
     fi
+    # Capture where script is being run from in repo relative to repo root
+    local RUN_REL_ROOT="$(realpath --relative-to=${REPO_ROOT} $(pwd))"
+
     ${CONTAINER_RUNTIME} run \
 		--rm \
          ${INTERACTIVE_FLAGS} \
          ${PORT_FLAGS} \
 		-u ${USERNAME} \
         -v /var/run/docker.sock:/var/run/docker.sock \
-		-v $(pwd):/project \
-		-w /project \
+		-v ${REPO_ROOT}:/project \
+		-w /project/${RUN_REL_ROOT} \
         -e AWS_ACCESS_KEY_ID \
         -e AWS_SECRET_ACCESS_KEY \
         -e AWS_SESSION_TOKEN \
         -e CLOUDFLARE_API_KEY \
         -e CLOUDFLARE_API_TOKEN \
         -e CLOUDFLARE_EMAIL \
+        --entrypoint ./run.sh \
 		${BUILD_IMAGE_URL}:${BUILD_IMAGE_TAG} \
         --local "${@}"
-}
-
-
-#############################
-##### Command Utilities #####
-#############################
-
-run-command() {
-    local COMMAND="${1}"
-    shift
-
-    if [ ${RUNTIME_CONTEXT} = "container" ]
-    then
-        run-in-container "${COMMAND}" "${@}"
-    elif [ ${RUNTIME_CONTEXT} = "local" ]
-    then
-        run-${COMMAND} "${@}"
-    else
-        error "Invalid value for RUNTIME_CONTEXT: ${RUNTIME_CONTEXT}"
-        exit 1
-    fi
 }
 
 
@@ -126,11 +90,6 @@ run-clean() {
 run-dev() {
     info "Running dev server"
     npm run dev
-}
-
-run-exec() {
-    info "Running command: ${*}"
-    ${@}
 }
 
 run-fmt() {
@@ -189,11 +148,6 @@ run-publish() {
         s3 cp --recursive dist/ "s3://${BUCKET_NAME}/"
 }
 
-run-shell() {
-    info "Entering shell"
-    bash
-}
-
 run-test() {
     info "Running unit tests with vitest"
     npm run test:unit
@@ -214,7 +168,6 @@ print-usage() {
     echo
     echo "subcommands:"
     echo "build             build distribution package (default subcommand)"
-    echo "build-base        build the build container image"
     echo "check             type check code with tsc"
     echo "clean             remove build artifacts"
     echo "dev               run dev server"
@@ -225,8 +178,7 @@ print-usage() {
     echo "lint              lint code with ESLint"
     echo "make-docs         not yet implemented"
     echo "preview           run server to preview production build"
-    echo "publish           not yet implemented"
-    echo "push-base         push build container image to registry"
+    echo "publish           publish app assets to staging/prod bucket"
     echo "shell             start Bash shell"
     echo "test              run unit tests with Vitest"
     echo "update-deps       update dependencies with npm"
@@ -268,13 +220,13 @@ else
     shift
 fi
 
-# These commands should explicitly run locally
 if ( \
     [ "${COMMAND}" = "build-base" ] \
     || [ "${COMMAND}" = "push-base" ] \
 )
 then
-    RUNTIME_CONTEXT="local"
+    error "Must run ${COMMAND} from the root of the repo"
+    exit 1
 fi
 
 run-command "${COMMAND}" "${@}"
