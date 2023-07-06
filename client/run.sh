@@ -14,7 +14,7 @@ then
     . ${HOME}/.asdf/asdf.sh
     BUILD_SUPPORT_ROOT="/build-support"
 else
-    BUILD_SUPPORT_ROOT="./build-support"
+    BUILD_SUPPORT_ROOT="../build-support"
 fi
 . "${BUILD_SUPPORT_ROOT}/shell/run/config.sh"
 . "${BUILD_SUPPORT_ROOT}/shell/common/log.sh"
@@ -28,11 +28,11 @@ run-build-base() {
     ${CONTAINER_RUNTIME} build \
         --target "${BUILD_TARGET_STAGE}" \
         -t "${BUILD_IMAGE_URL}:${BUILD_IMAGE_TAG}" \
-        -f build-support/docker/Dockerfile \
+        -f ${BUILD_SUPPORT_ROOT}/docker/Dockerfile \
         --build-arg UID="${USERID}" \
         --build-arg USERNAME="${USERNAME}" \
         "${@}" \
-        .
+        ../
 }
 
 run-push-base() {
