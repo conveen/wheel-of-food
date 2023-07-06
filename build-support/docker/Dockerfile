@@ -14,18 +14,23 @@ RUN DEBIAN_FRONTEND=noninteractive \
 RUN DEBIAN_FRONTEND=noninteractive \
     apt install -y bash
 
-# Copy common shell scripts
-COPY build-support/shell/ /build-support/shell/
+# Indicator file for scripts to check if running in container
+RUN touch /run/running-in-container \
+    && chmod 444 /run/running-in-container
+
+# Copy common shell scripts for use by Docker scripts
+COPY build-support/shell/common/ /tmp/shell/common/
 
 # Create new user
 # This user is used to run all user-specified commands
 # in the container, and the UID/USERNAME should match
 # the local (host) user to ensure file permissions of generated
 # or touched files are correct.
-COPY build-support/docker/adduser.sh /build-support/docker/
+COPY build-support/docker/adduser.sh /tmp/adduser.sh
 RUN UID=$UID \
     USERNAME=$USERNAME \
-    build-support/docker/adduser.sh
+    /tmp/adduser.sh \
+    && rm /tmp/adduser.sh
 
 # Base image for using NPM, Node, and Terraform for deployment
 # Uses the asdf-vm project to manage tool installations
@@ -35,22 +40,26 @@ FROM base AS js_base
 ARG USERNAME
 
 # Install asdf
-COPY build-support/docker/install-asdf.sh /build-support/docker/
+COPY build-support/docker/install-asdf.sh /tmp/install-asdf.sh
 RUN USERNAME=$USERNAME \
-    build-support/docker/install-asdf.sh
+    /tmp/install-asdf.sh \
+    && rm /tmp/install-asdf.sh
 
 # Install NodeJS
-COPY build-support/docker/install-nodejs.sh /build-support/docker/
+COPY build-support/docker/install-nodejs.sh /tmp/install-nodejs.sh
 RUN USERNAME=$USERNAME \
-    build-support/docker/install-nodejs.sh
+    /tmp/install-nodejs.sh \
+    && rm /tmp/install-nodejs.sh
 
 # Install Terraform
-COPY build-support/docker/install-terraform.sh /build-support/docker/
-RUN build-support/docker/install-terraform.sh
+COPY build-support/docker/install-terraform.sh /tmp/install-terraform.sh
+RUN /tmp/install-terraform.sh \
+    && rm /tmp/install-terraform.sh
 
 # Install AWS CLI
-COPY build-support/docker/install-aws-cli.sh /build-support/docker/
-RUN build-support/docker/install-aws-cli.sh
+COPY build-support/docker/install-aws-cli.sh /tmp/install-aws-cli.sh
+RUN /tmp/install-aws-cli.sh \
+    && rm /tmp/install-aws-cli.sh
 
 
 FROM js_base as build
