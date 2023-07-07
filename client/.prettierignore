@@ -1,9 +1,3 @@
-# GitHub config files
-.github/
-
-# Terraform deployment files
-deploy/terraform/
-
 # Restaurant data
 public/data/restaurants/
 testdata/restaurants/
@@ -16,8 +10,3 @@ coverage/
 
 # Winwheel.js - leave as exact original version
 test/components/spinning-wheel/Winwheel.js
-
-# Terraform state and lock files
-deploy/terraform/**/.terraform/
-deploy/terraform/**/.terraform.lock.hcl
-deploy/terraform/**/terraform.tfstate*
