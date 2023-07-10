@@ -1,0 +1,70 @@
+name = "restaurant-sync-agent"
+main = "src/worker.ts"
+compatibility_date = "2023-05-15"
+node_compat = false
+send_metrics = false
+
+[env.dev]
+logpush = true
+
+[env.dev.vars]
+ENVIRONMENT = "dev"
+AZURE_TENANT_ID = "0d9b6fda-218c-45fd-bd8e-b1a8d1af2fca"
+AZURE_CLIENT_ID = "98b3ee5c-70b4-4942-b203-ea8d44663a1c"
+MSFT_GRAPH_API_ROOT_URL = "https://graph.microsoft.com/v1.0"
+MSFT_LOGIN_ROOT_URL = "https://login.microsoftonline.com"
+ONEDRIVE_RESTAURANT_CSV_PATH = "wheel-of-food/restaurants/restaurants-master.csv"
+ONEDRIVE_USER_PRINCIPAL = "noah.rubin@noahrubin.me"
+RESTAURANT_DATA_BUCKET_PATH = "data/restaurants/latest/restaurants.json"
+
+[[env.dev.r2_buckets]]
+binding = "CODE_STORAGE_BUCKET"
+bucket_name = "wheeloffood-codestoragebucket-dev"
+preview_bucket_name = "wheeloffood-codestoragebucket-dev"
+
+[env.dev.triggers]
+# Docs: https://developers.cloudflare.com/workers/platform/triggers/cron-triggers/
+# Configuration: https://developers.cloudflare.com/workers/wrangler/configuration/#triggers
+# Every hour
+crons = ["0 * * * *"]
+
+[env.staging]
+logpush = true
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+AZURE_TENANT_ID = "0d9b6fda-218c-45fd-bd8e-b1a8d1af2fca"
+AZURE_CLIENT_ID = "98b3ee5c-70b4-4942-b203-ea8d44663a1c"
+MSFT_GRAPH_API_ROOT_URL = "https://graph.microsoft.com/v1.0"
+MSFT_LOGIN_ROOT_URL = "https://login.microsoftonline.com"
+ONEDRIVE_RESTAURANT_CSV_PATH = "wheel-of-food/restaurants/restaurants-master.csv"
+ONEDRIVE_USER_PRINCIPAL = "noah.rubin@noahrubin.me"
+RESTAURANT_DATA_BUCKET_PATH = "data/restaurants/latest/restaurants.json"
+
+[[env.staging.r2_buckets]]
+binding = "CODE_STORAGE_BUCKET"
+bucket_name = "wheeloffood-codestoragebucket-staging"
+
+[env.staging.triggers]
+# Docs: https://developers.cloudflare.com/workers/platform/triggers/cron-triggers/
+# Configuration: https://developers.cloudflare.com/workers/wrangler/configuration/#triggers
+# Every hour
+crons = ["0 */4 * * *"]
+
+[env.prod.vars]
+ENVIRONMENT = "prod"
+AZURE_TENANT_ID = "0d9b6fda-218c-45fd-bd8e-b1a8d1af2fca"
+AZURE_CLIENT_ID = "98b3ee5c-70b4-4942-b203-ea8d44663a1c"
+MSFT_GRAPH_API_ROOT_URL = "https://graph.microsoft.com/v1.0"
+MSFT_LOGIN_ROOT_URL = "https://login.microsoftonline.com"
+ONEDRIVE_RESTAURANT_CSV_PATH="wheel-of-food/restaurants/restaurants-master.csv"
+ONEDRIVE_USER_PRINCIPAL="noah.rubin@noahrubin.me"
+RESTAURANT_DATA_BUCKET_PATH = "data/restaurants/latest/restaurants.json"
+
+[[env.prod.r2_buckets]]
+binding = "CODE_STORAGE_BUCKET"
+bucket_name = "wheeloffood-codestoragebucket-prod"
+
+[env.prod.triggers]
+# Every day at 4:00 AM
+crons = ["0 4 * * *"]

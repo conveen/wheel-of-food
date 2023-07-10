@@ -1,0 +1,27 @@
+{
+    "include": ["vite.config.*", "vitest.config.*", "cypress.config.*", "src/**/*.ts", "test/**/*.test.ts"],
+    "compilerOptions": {
+        "baseUrl": ".",
+        "lib": [],
+        "paths": {
+            "@/*": ["./src/*"]
+        },
+        "types": ["@cloudflare/workers-types", "node"],
+
+        "allowJs": false,
+        "composite": true,
+        "module": "ESNext",
+        "moduleResolution": "Node",
+        "resolveJsonModule": true,
+        "useDefineForClassFields": true,
+        "noImplicitThis": true,
+        "strict": true,
+        "isolatedModules": true,
+        "preserveValueImports": true,
+        "importsNotUsedAsValues": "error",
+        "target": "ESNext",
+        "esModuleInterop": true,
+        "forceConsistentCasingInFileNames": true,
+        "skipLibCheck": true
+    }
+}
