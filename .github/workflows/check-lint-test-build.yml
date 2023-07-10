@@ -45,7 +45,7 @@ jobs:
     - name: Install dependencies for restaurant sync agent
       run: |
         cd backend/restaurant-sync-agent && \
-        ./run exec npm i
+        ./run.sh exec npm i
 
     - name: Check, Lint, Test, and Build restaurant sync agent
       run: |
