@@ -1,0 +1,5 @@
+# Compiled assets
+dist/
+
+# Coverage output
+coverage/

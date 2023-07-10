@@ -1,0 +1,143 @@
+/* Double quote pattern to unescape quotes in CSV rows */
+const DOUBLE_QUOTE_PATTERN: RegExp = /""/g;
+
+/* Download remote text file and produce line-oriented iterator.
+ *
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/API/ReadableStreamDefaultReader/read}
+ */
+export async function* genLineIteratorFromRemoteFile(
+    url: string,
+    encoding: string = "utf-8"
+): AsyncGenerator<string, any, any> {
+    const response = await fetch(url);
+    if (!response.body) {
+        throw new Error("Failed to download file, response body is empty");
+    }
+
+    const reader = response.body.getReader();
+    const textDecoder = new TextDecoder(encoding);
+    let { value: chunk, done: streamIsEmpty } = await reader.read();
+    chunk = chunk ? textDecoder.decode(chunk, { stream: true }) : "";
+
+    const newlinePattern = /\r\n|\n|\r/gm;
+    let startIdx = 0;
+    while (!streamIsEmpty) {
+        const hasNewline = newlinePattern.exec(chunk);
+        // If no newline characters in chunk, read the next chunk and append to remainder
+        if (!hasNewline) {
+            let remainder = chunk.substr(startIdx);
+            ({ value: chunk, done: streamIsEmpty } = await reader.read());
+            chunk = remainder + (chunk ? textDecoder.decode(chunk, { stream: true }) : "");
+            startIdx = newlinePattern.lastIndex = 0;
+            continue;
+        }
+
+        yield chunk.substring(startIdx, hasNewline.index);
+        startIdx = newlinePattern.lastIndex;
+    }
+
+    // Yield last line if it did not end with newline character
+    if (startIdx < chunk.length) {
+        yield chunk.substr(startIdx);
+    }
+}
+
+export type StringArrayWithNulls = Array<string | null>;
+
+export type ObjectWithStringKeysAndValues = { [k: string]: string | null };
+
+function parseRecordValuesFromCsvLine(
+    line: string,
+    delimiter: string,
+    csvValueExtractorPattern: RegExp
+): StringArrayWithNulls {
+    let record = [];
+
+    let match = null;
+    while ((match = csvValueExtractorPattern.exec(line.trim())) !== null) {
+        const matchDelimiter = match[1];
+        // Skip if matched delimiter is not the right delimiter
+        if (matchDelimiter.length && matchDelimiter !== delimiter) {
+            continue;
+        }
+
+        const matchIdx = match.index;
+        // If match index is 0 and match delimiter isn't empty (matches delimiter), first column is empty
+        if (matchIdx === 0 && matchDelimiter === delimiter) {
+            record.push(null);
+        }
+
+        // Add captured value to record
+        let value;
+        if (match[2] !== undefined) {
+            value = match[2].replace(DOUBLE_QUOTE_PATTERN, '"');
+        } else {
+            value = match[3].length ? match[3] : null;
+        }
+        record.push(value);
+    }
+    // Always set lastIndex on RE to 0 for next line
+    csvValueExtractorPattern.lastIndex = 0;
+
+    return record;
+}
+
+function genRecordMapFromCsvLine(
+    line: string,
+    delimiter: string,
+    columnNames: StringArrayWithNulls,
+    csvValueExtractorPattern: RegExp
+): ObjectWithStringKeysAndValues {
+    const recordValues = parseRecordValuesFromCsvLine(line, delimiter, csvValueExtractorPattern);
+    if (recordValues.length !== columnNames.length) {
+        throw new Error(`Expected ${columnNames.length} columns but found ${recordValues.length}`);
+    }
+
+    return Object.fromEntries(columnNames.map((columnName, idx) => [columnName, recordValues[idx]]));
+}
+
+/* Download remote CSV file and convert it to JSON in-memory.
+ *
+ * Supports non-quoted and quoted fields with custom delimiter and quote chars.
+ * @see {@link https://www.bennadel.com/blog/1504-ask-ben-parsing-csv-strings-with-javascript-exec-regular-expression-command.htm}
+ */
+export async function convertRemoteCsvToJson(
+    url: string,
+    delimiter: string = ",",
+    encoding: string = "utf-8",
+    quoteChar: string = '"'
+): Promise<ObjectWithStringKeysAndValues[]> {
+    // Regular expressiont to parse individual fields from CSV record
+    const csvValueExtractorPattern = new RegExp(
+        // Delimiters
+        `(\\${delimiter}|\\r?\\n|\\r|^)` +
+            // Quoted columns
+            '(?:"([^"]*(?:""[^"]*)*)"|' +
+            // Standard fields
+            `([^\"\\${delimiter}\\r\\n]*))`,
+        "gi"
+    );
+
+    const csvLineGenerator = await genLineIteratorFromRemoteFile(url, encoding);
+
+    // Parser header row and extract column names
+    const header = (await csvLineGenerator.next()).value;
+    if (!header) {
+        throw new Error("CSV file is empty");
+    }
+    const columnNames = parseRecordValuesFromCsvLine(header, delimiter, csvValueExtractorPattern);
+    console.debug("Parsed column names:", columnNames);
+
+    const records = [];
+    let recordIdx = 0;
+    for await (const line of csvLineGenerator) {
+        try {
+            records.push(genRecordMapFromCsvLine(line, delimiter, columnNames, csvValueExtractorPattern));
+        } catch (err) {
+            console.warn(`Failed to parse CSV row ${recordIdx}: ${err}`);
+        }
+        recordIdx++;
+    }
+
+    return records;
+}

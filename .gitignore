@@ -1,3 +1,7 @@
+# Env files
+.envrc
+**/.dev.vars*
+
 # Log files
 **/*.log
 
@@ -5,11 +9,12 @@
 **/node_modules/
 
 # Build/test artifacts
-**/dist/
-**/dist-ssr/
 **/coverage/
 **/cypress/videos/
 **/cypress/screenshots/
+**/dist/
+**/dist-ssr/
+**/.wrangler/
 
 # Terraform state and lock files
 deploy/terraform/**/.terraform/
