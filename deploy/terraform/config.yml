@@ -2,16 +2,30 @@ global:
 
 stages:
 
+  dev:
+    account_id: cae96dbcbc52802de1148117123c6482
+    code_storage_bucket:
+      name: "wheeloffood-codestoragebucket-dev"
+      location: ENAM 
+    zone: "wofapp.io"
+
   staging:
     account_id: cae96dbcbc52802de1148117123c6482
     code_storage_bucket:
       name: "wheeloffood-codestoragebucket-staging"
-      location: enam 
+      location: ENAM 
     zone: "wofapp.io"
 
   prod:
     account_id: cae96dbcbc52802de1148117123c6482
     code_storage_bucket:
       name: "wheeloffood-codestoragebucket-prod"
-      location: enam 
+      location: ENAM 
+    restaurant_sync_agent_logs_bucket:
+      name: "wheeloffood-restaurantsyncagentlogs-prod"
+      location: WNAM 
+    restaurant_sync_agent_logpush_job:
+      enabled: true
+      name: "restaurant-sync-agent"
+      dataset: "workers_trace_events"
     zone: "wofapp.io"
