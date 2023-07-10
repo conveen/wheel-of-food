@@ -4,18 +4,32 @@ version: 2
 # for Dependabot config documentation
 updates:
 
-  # Project dependencies
-  - package-ecosystem: "npm"
-    # Path to package.json and lock files
-    # All package files are in the root of the repo
-    directory: "/"
-    # Schedule to run Dependabot
-    # Check the npm registry for updates every day (weekdays)
-    schedule:
-      interval: "weekly"
-
     # Build container
   - package-ecosystem: "docker"
     directory: "/build-support/docker/"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "github-actions"
+    # Workflow files are stored in the default path .github/workflows
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # Client (frontend) dependencies
+  - package-ecosystem: "npm"
+    directory: "/client/"
+    schedule:
+      interval: "weekly"
+
+  # Restaurant sync Cloudflare Worker dependencies
+  - package-ecosystem: "npm"
+    directory: "/backend/restaurant-sync-agent/"
+    schedule:
+      interval: "weekly"
+
+  # Terraform provider dependencies
+  - package-ecosystem: "terraform"
+    directory: "/deploy/terraform/"
     schedule:
       interval: "weekly"
