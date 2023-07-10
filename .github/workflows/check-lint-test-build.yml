@@ -1,4 +1,4 @@
-name: Check, Lint, Test, and Build App
+name: Check, Lint, Test, and Build All Code
 on:
   pull_request:
     branches-ignore:
@@ -32,11 +32,22 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Install dependencies
+    - name: Install dependencies for Client
       run: |
+        cd client/ && \
         ./run.sh exec npm i
 
-    - name: Check, Lint, Test, and Build
+    - name: Check, Lint, Test, and Build Client
       run: |
+        cd client/ && \
         ./run.sh build
 
+    - name: Install dependencies for restaurant sync agent
+      run: |
+        cd backend/restaurant-sync-agent && \
+        ./run exec npm i
+
+    - name: Check, Lint, Test, and Build restaurant sync agent
+      run: |
+        cd backend/restaurant-sync-agent && \
+        ./run.sh build
