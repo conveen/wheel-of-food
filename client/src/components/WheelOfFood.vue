@@ -46,14 +46,14 @@ onMounted(() => {
         <div class="col-md-0 col-lg-3"></div>
         <div class="col-md-12 col-lg-6">
             <div class="row justify-content-center">
-                <SpinningWheel restaurant-modal-id="restaurantModal" />
+                <SpinningWheel restaurant-group-modal-id="restaurantGroupModal" />
             </div>
         </div>
         <div class="col-md-12 col-lg-3">
-            <RestaurantQueue />
+            <RestaurantQueue restaurant-group-modal-id="restaurantGroupModal" />
         </div>
     </div>
-    <RestaurantModal restaurant-modal-id="restaurantModal" />
+    <RestaurantModal restaurant-group-modal-id="restaurantGroupModal" />
 </template>
 
 <style>

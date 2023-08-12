@@ -1,36 +1,49 @@
 <script setup lang="ts">
+import $ from "jquery";
+
 import HandWithIndexFingerIcon from "@/components/icons/HandWithIndexFingerIcon.vue";
 import InformationIcon from "@/components/icons/InformationIcon.vue";
-import { genUniqueHashforRestaurant, useRestaurantLruQueueStore } from "@/stores/restaurantLruQueueStore";
+import { useRestaurantGroupQueueStore } from "@/stores/restaurantGroupQueueStore";
 
-const restaurantLruQueueStore = useRestaurantLruQueueStore();
+interface RestaurantQueueProps {
+    restaurantGroupModalId: string;
+}
+
+const props = defineProps<RestaurantQueueProps>();
+
+const restaurantGroupQueueStore = useRestaurantGroupQueueStore();
+
+function onRestaurantGroupClick(queueIdx: number): void {
+    const restaurantGroup = restaurantGroupQueueStore.getQueue()[queueIdx];
+    console.debug(`Updating restaurant queue with ${restaurantGroup.name}`);
+    restaurantGroupQueueStore.insert(restaurantGroup);
+    $(`#${props.restaurantGroupModalId}`).modal("show");
+}
 </script>
 
 <template>
-    <div v-if="restaurantLruQueueStore.size() > 0">
+    <div v-if="restaurantGroupQueueStore.size() > 0">
         <div class="form-group" style="margin-bottom: 0rem">
-            <span class="restaurant-queue-icon">
+            <span class="restaurant-group-queue-icon">
                 <HandWithIndexFingerIcon />
             </span>
-            <label for="restaurantQueueCard">Restaurants Picked</label>
+            <label for="restaurantGroupQueueCard">Restaurants Picked</label>
         </div>
-        <div id="restaurantQueueCard" class="card">
-            <ul class="list-group list-group-flush">
-                <li
-                    class="list-group-item"
-                    v-for="restaurant in restaurantLruQueueStore.getQueue()"
-                    :key="genUniqueHashforRestaurant(restaurant)"
+        <div id="restaurantGroupQueueCard" class="card">
+            <div class="list-group list-group-flush">
+                <a
+                    class="list-group-item list-group-item-action"
+                    v-for="(restaurantGroup, queueIdx) in restaurantGroupQueueStore.getQueue()"
+                    :key="restaurantGroup.uid"
+                    @click.stop="onRestaurantGroupClick(queueIdx)"
                 >
-                    <a :href="restaurant.reservationLink || restaurant.websiteLink || undefined" target="_blank">{{
-                        restaurant.name
-                    }}</a>
-                    ({{ restaurant.neighborhood }})
-                    <span v-if="restaurant.reservationLink === null" class="restaurant-queue-icon">
+                    {{ restaurantGroup.name }}
+                    <span v-if="!restaurantGroup.takesReservations()" class="restaurant-group-queue-icon">
                         <a
-                            v-if="restaurant.websiteLink !== null"
+                            v-if="restaurantGroup.hasWebsite()"
                             data-toggle="tooltip"
                             data-placement="bottom"
-                            title="This restaurant does not accept reservations, click the link to view the website."
+                            title="This restaurant does not accept reservations."
                         >
                             <InformationIcon />
                         </a>
@@ -43,14 +56,14 @@ const restaurantLruQueueStore = useRestaurantLruQueueStore();
                             <InformationIcon />
                         </a>
                     </span>
-                </li>
-            </ul>
+                </a>
+            </div>
         </div>
     </div>
 </template>
 
 <style scoped>
-.restaurant-queue-icon {
+.restaurant-group-queue-icon {
     display: inline-block;
     margin-right: 3px;
     width: 1.5rem;

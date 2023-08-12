@@ -2,6 +2,12 @@ import { defineStore } from "pinia";
 
 import type { TypeaheadDataset } from "../components/typeahead/engine";
 
+/* Price represented by dollar signs.
+ *
+ * `$` is least expensive, `$$$$` is most expensive.
+ * Should align with dollars signs on reservation page for restaurant
+ * unless the price indicator is clearly wrong.
+ */
 export enum DollarSigns {
     One = "$",
     Two = "$$",
@@ -9,6 +15,10 @@ export enum DollarSigns {
     Four = "$$$$",
 }
 
+/* Type of meal.
+ *
+ * Dessert and drinks are included as meal types because I cannot think of a better word.
+ */
 export enum MealType {
     Breakfast = "breakfast",
     Lunch = "lunch",
@@ -17,18 +27,173 @@ export enum MealType {
     Drinks = "drinks",
 }
 
-export interface Restaurant {
-    name: string;
-    country: string;
-    state: string;
-    city: string;
+/* Extended location data for a restaurant in a specific neighborhood.
+ *
+ * Neighborhood is the most granular supported location specification for a restaurant.
+ * Restaurants often provide website and reservation links for specific locations, so both attributes are tied to this structure.
+ * In some cases, multiple restaurants of the same group (chain) are located in one neighborhood (e.g. Starbucks),
+ * in which case we pick website and reservation links for one of the neighborhood locations.
+ */
+export interface NeighborhoodLocation {
     neighborhood: string;
-    cuisine: string;
-    price: DollarSigns;
-    mealTypes: MealType[];
-    websiteLink: string | null;
     reservationLink: string | null;
+    websiteLink: string | null;
+}
+
+/* Restaurant location in a specific neighborhood.
+ *
+ * @see NeighborhoodLocation for why neighborhood and `websiteLink`/`reservationLink` are a separate interface.
+ */
+export interface Restaurant extends NeighborhoodLocation {
+    city: string;
+    country: string;
+    cuisine: string;
     labels: string[];
+    mealTypes: MealType[];
+    name: string;
+    price: DollarSigns;
+    state: string;
+}
+
+/* Group of one or more {@link Restaurant}s in a city.
+ *
+ * Restaurants are grouped at the city level so one restaurant with many locations
+ * only shows up once on the wheel. We do this because:
+ * 1. One restaurant with many locations should not have a higher probability of getting chosen than restaurants with fewer locations.
+ * 2. There may be two restaurants with the same name in different cities that are not affiliated.
+ *
+ * @see NeighborhoodLocation for more information about `locations`.
+ */
+export class RestaurantGroup implements Omit<Restaurant, "neighborhood" | "reservationLink" | "websiteLink"> {
+    public city!: string;
+    public country!: string;
+    public cuisine!: string;
+    public labels!: string[];
+    public locations!: NeighborhoodLocation[];
+    public mealTypes!: MealType[];
+    public name!: string;
+    public price!: DollarSigns;
+    public state!: string;
+    public uid!: string;
+    private _takesReservations: boolean;
+    private _hasWebsite: boolean;
+
+    public static fromRestaurants(restaurants: Restaurant[]): RestaurantGroup {
+        if (!restaurants.length) {
+            throw new Error("Must provide at least one restaurant");
+        }
+
+        const firstRestaurant = restaurants.shift();
+        const restaurantGroup = new RestaurantGroup(firstRestaurant!);
+
+        restaurants.forEach(restaurantGroup.addRestaurant);
+
+        return restaurantGroup;
+    }
+
+    /* Generate {@link RestaurantGroup} ID for a restaurant.
+     */
+    public static genIdFromRestaurant(restaurant: Restaurant): string {
+        return RestaurantGroup.genUniqueIdAtCityGranularity(
+            restaurant.country,
+            restaurant.state,
+            restaurant.city,
+            restaurant.name
+        );
+    }
+
+    /* Generate unique ID for a {@link Restaurant} or {@link RestaurantGroup} at the city granularity.
+     *
+     * The ID is of the format `<country>-<state>-<city>-<name>`,
+     * and is guaranteed to be unique for a restaurant (group) at the city granularity.
+     * This means the same {@link Restaurant} across neighborhoods will have the same ID.
+     */
+    private static genUniqueIdAtCityGranularity(country: string, state: string, city: string, name: string): string {
+        return `${country}-${state}-${city}-${name}`;
+    }
+
+    private static getNeighborhoodLocationFromRestaurant(restaurant: Restaurant): NeighborhoodLocation {
+        return {
+            neighborhood: restaurant.neighborhood,
+            reservationLink: restaurant.reservationLink,
+            websiteLink: restaurant.websiteLink,
+        };
+    }
+
+    constructor(restaurant: Restaurant) {
+        this.setRestaurantGroupDataFromRestaurant(restaurant);
+        this._takesReservations = false;
+        this._hasWebsite = false;
+        this.addRestaurant(restaurant);
+    }
+
+    public genMapsUrlForLocation(locationIdx: number): string {
+        const neighborhoodLocation = this.locations.at(locationIdx);
+        if (neighborhoodLocation === undefined) {
+            throw new Error(
+                `Expected location index between ${-this.locations.length} and ${
+                    this.locations.length
+                }, got ${locationIdx}`
+            );
+        }
+
+        const query = encodeURIComponent(
+            `${this.name} in ${neighborhoodLocation.neighborhood} ${this.city} ${this.state}`
+        );
+        return `https://www.google.com/maps/search/?api=1&query=${query}`;
+    }
+
+    public hasSingleLocation(): boolean {
+        return this.locations.length === 1;
+    }
+
+    public hasWebsite(): boolean {
+        return this._hasWebsite;
+    }
+
+    public takesReservations(): boolean {
+        return this._takesReservations;
+    }
+
+    public addRestaurant(restaurant: Restaurant): void {
+        if (
+            restaurant.name !== this.name ||
+            restaurant.country !== this.country ||
+            restaurant.state !== this.state ||
+            restaurant.city !== this.city
+        ) {
+            throw new Error("Restaurant name and/or location does not match this restaurant group");
+        }
+
+        if (restaurant.reservationLink !== null) {
+            this._takesReservations = true;
+        }
+        if (restaurant.websiteLink !== null) {
+            this._hasWebsite = true;
+        }
+
+        if (this.locations === undefined) {
+            this.locations = [];
+        }
+        this.locations.push(RestaurantGroup.getNeighborhoodLocationFromRestaurant(restaurant));
+    }
+
+    private setRestaurantGroupDataFromRestaurant(restaurant: Restaurant): void {
+        this.city = restaurant.city;
+        this.country = restaurant.country;
+        this.cuisine = restaurant.cuisine;
+        this.labels = restaurant.labels;
+        this.mealTypes = restaurant.mealTypes;
+        this.name = restaurant.name;
+        this.price = restaurant.price;
+        this.state = restaurant.state;
+        this.uid = RestaurantGroup.genUniqueIdAtCityGranularity(
+            restaurant.country,
+            restaurant.state,
+            restaurant.city,
+            restaurant.name
+        );
+    }
 }
 
 class LocationFilterDatasets {
@@ -40,6 +205,21 @@ class LocationFilterDatasets {
     private neighborhoodsCache: Set<string>;
     public states: TypeaheadDataset;
     private statesCache: Set<string>;
+
+    public static genLocationTermFromRestaurant(
+        restaurant: Restaurant,
+        granularity: "city" | "neighborhood" | "state" | "country"
+    ): string {
+        if (granularity == "city") {
+            return `${restaurant.city} (${restaurant.state}, ${restaurant.country})`;
+        } else if (granularity == "neighborhood") {
+            return `${restaurant.neighborhood} (${restaurant.city}, ${restaurant.state}, ${restaurant.country})`;
+        } else if (granularity === "state") {
+            return `${restaurant.state} (${restaurant.country})`;
+        } else {
+            return restaurant.country;
+        }
+    }
 
     private static genEmptyDatasetWithDisplayName(displayName: string): TypeaheadDataset {
         return {
@@ -62,47 +242,51 @@ class LocationFilterDatasets {
         this.statesCache = new Set();
     }
 
-    addCity(restaurant: Restaurant): void {
-        if (!this.citiesCache.has(restaurant.city)) {
-            this.citiesCache.add(restaurant.city);
+    public addCity(restaurant: Restaurant): void {
+        const term = LocationFilterDatasets.genLocationTermFromRestaurant(restaurant, "city");
+        if (!this.citiesCache.has(term)) {
+            this.citiesCache.add(term);
             this.cities.data.push({
-                term: restaurant.city,
-                displayName: `${restaurant.city} (${restaurant.state}, ${restaurant.country})`,
+                term: term,
+                displayName: term,
             });
         }
     }
 
-    addCountry(restaurant: Restaurant): void {
-        if (!this.countriesCache.has(restaurant.country)) {
-            this.countriesCache.add(restaurant.country);
+    public addCountry(restaurant: Restaurant): void {
+        const term = LocationFilterDatasets.genLocationTermFromRestaurant(restaurant, "country");
+        if (!this.countriesCache.has(term)) {
+            this.countriesCache.add(term);
             this.countries.data.push({
-                term: restaurant.country,
-                displayName: restaurant.country,
+                term: term,
+                displayName: term,
             });
         }
     }
 
-    addNeighborhood(restaurant: Restaurant): void {
-        if (!this.neighborhoodsCache.has(restaurant.neighborhood)) {
-            this.neighborhoodsCache.add(restaurant.neighborhood);
+    public addNeighborhood(restaurant: Restaurant): void {
+        const term = LocationFilterDatasets.genLocationTermFromRestaurant(restaurant, "neighborhood");
+        if (!this.neighborhoodsCache.has(term)) {
+            this.neighborhoodsCache.add(term);
             this.neighborhoods.data.push({
-                term: restaurant.neighborhood,
-                displayName: `${restaurant.neighborhood} (${restaurant.city}, ${restaurant.state}, ${restaurant.country})`,
+                term: term,
+                displayName: term,
             });
         }
     }
 
-    addState(restaurant: Restaurant): void {
-        if (!this.statesCache.has(restaurant.state)) {
-            this.statesCache.add(restaurant.state);
+    public addState(restaurant: Restaurant): void {
+        const term = LocationFilterDatasets.genLocationTermFromRestaurant(restaurant, "state");
+        if (!this.statesCache.has(term)) {
+            this.statesCache.add(term);
             this.states.data.push({
-                term: restaurant.state,
-                displayName: `${restaurant.state} (${restaurant.country})`,
+                term: term,
+                displayName: term,
             });
         }
     }
 
-    addRestaurant(restaurant: Restaurant): void {
+    public addRestaurant(restaurant: Restaurant): void {
         this.addCity(restaurant);
         this.addCountry(restaurant);
         this.addNeighborhood(restaurant);
@@ -117,7 +301,7 @@ export interface CuisineFilterOptions {
 export interface FilterState {
     cuisine: string | null;
     cuisineFilterOptions: CuisineFilterOptions;
-    filteredRestaurants: Restaurant[] | null;
+    filteredRestaurantGroups: RestaurantGroup[] | null;
     location: string | null;
     locationFilterDatasets: LocationFilterDatasets;
     mealTypes: Set<MealType>;
@@ -148,7 +332,7 @@ export const useFilterStore = defineStore("filter", {
     state: (): FilterState => ({
         cuisine: null,
         cuisineFilterOptions: {},
-        filteredRestaurants: null,
+        filteredRestaurantGroups: null,
         location: null,
         locationFilterDatasets: new LocationFilterDatasets(),
         mealTypes: new Set(),
@@ -157,111 +341,173 @@ export const useFilterStore = defineStore("filter", {
     }),
 
     actions: {
+        /* Whether restaurant matches the cuisine filter.
+         *
+         * Either cuisine filter is null (not set) or restaurant cuisine is an exact match.
+         */
+        matchesCuisineFilter(restaurant: Restaurant): boolean {
+            return this.cuisine === null || restaurant.cuisine === this.cuisine;
+        },
+
+        /* Whether restaurant matches the location filter.
+         *
+         * Either location filter is null (not set), or the city or neighborhood matches.
+         * A match is not just on city or neighborhood name alone,
+         * because cities with the same name across state would conflict.
+         *
+         * @see {@link LocationFilterDatasets.genLocationTermFromRestaurant} for how the location terms are generated.
+         */
+        matchesCityNeighborhoodLocationFilter(restaurant: Restaurant): boolean {
+            const cityTerm = LocationFilterDatasets.genLocationTermFromRestaurant(restaurant, "city");
+            const neighborhoodTerm = LocationFilterDatasets.genLocationTermFromRestaurant(restaurant, "neighborhood");
+
+            return this.location === null || cityTerm === this.location || neighborhoodTerm === this.location;
+        },
+
+        /* Whether restaurant matches the meal types filter.
+         *
+         * Either meal type filter is null (not set) or at least one restaurant meal type overlaps with the filter.
+         */
+        matchesMealTypesFilter(restaurant: Restaurant): boolean {
+            return this.mealTypes.size === 0 || restaurant.mealTypes.some((mealType) => this.mealTypes.has(mealType));
+        },
+
+        /* Whether restaurant matches the prices filter.
+         *
+         * Either prices filter is null (not set) or the price is a subset of the prices filter.
+         */
+        matchesPricesFilter(restaurant: Restaurant): boolean {
+            return this.prices.size === 0 || this.prices.has(restaurant.price);
+        },
+
+        /* Whether restaurant matches the current filters.
+         *
+         * @see {@link matchesCuisineFilter}
+         * @see {@link matchesLocationFilter}
+         * @see {@link matchesMealTypesFilter}
+         * @see {@link matchesPricesFilter}
+         */
         matchesCurrentFilters(restaurant: Restaurant): boolean {
             return (
-                (this.cuisine === null || restaurant.cuisine === this.cuisine) &&
-                (this.location === null ||
-                    restaurant.country === this.location ||
-                    restaurant.state === this.location ||
-                    restaurant.city === this.location ||
-                    restaurant.neighborhood === this.location) &&
-                (this.mealTypes.size === 0 ||
-                    restaurant.mealTypes.filter((mealType: MealType) => {
-                        return this.mealTypes.has(mealType);
-                    }).length > 0) &&
-                (this.prices.size === 0 || this.prices.has(restaurant.price))
+                this.matchesCuisineFilter(restaurant) &&
+                this.matchesCityNeighborhoodLocationFilter(restaurant) &&
+                this.matchesMealTypesFilter(restaurant) &&
+                this.matchesPricesFilter(restaurant)
             );
         },
-        // apply filters to set filtered restaurant list
+
+        /* Apply filters to create the filtered restaurant group list.
+         *
+         * @see {@link RestaurantGroup}
+         * @see {@link matchesCurrentFilters}
+         */
         applyFilters(): void {
             if (this.restaurants) {
                 console.debug("Applying filters to restaurant list");
                 this.clearFilterOptions();
                 const addOne = genAdder(1);
 
-                this.filteredRestaurants = this.restaurants.filter((restaurant: Restaurant) => {
-                    if (this.matchesCurrentFilters(restaurant)) {
-                        setOrUpdateProperty<number>(this.cuisineFilterOptions, restaurant.cuisine, 1, addOne);
+                this.filteredRestaurantGroups = Object.values(
+                    this.restaurants.reduce<Record<string, RestaurantGroup>>((restaurantGroupMap, restaurant) => {
+                        if (this.matchesCurrentFilters(restaurant)) {
+                            // Update cuisine and location filters
+                            setOrUpdateProperty<number>(this.cuisineFilterOptions, restaurant.cuisine, 1, addOne);
+                            this.locationFilterDatasets.addRestaurant(restaurant);
 
-                        this.locationFilterDatasets.addRestaurant(restaurant);
+                            // Add restaurant to restaurant group mapping
+                            const restaurantGroupId = RestaurantGroup.genIdFromRestaurant(restaurant);
+                            if (Object.prototype.hasOwnProperty.call(restaurantGroupMap, restaurantGroupId)) {
+                                restaurantGroupMap[restaurantGroupId].addRestaurant(restaurant);
+                            } else {
+                                restaurantGroupMap[restaurantGroupId] = new RestaurantGroup(restaurant);
+                            }
+                        }
 
-                        return true;
-                    }
-
-                    return false;
-                });
-                console.debug(`${this.filteredRestaurants.length} restaurants meet the filter criteria`);
+                        return restaurantGroupMap;
+                    }, {})
+                );
+                console.debug(`${this.filteredRestaurantGroups.length} restaurant groups meet the filter criteria`);
             }
         },
 
-        // reset state
+        /***** Clear State *****/
         clearCuisine(): void {
             if (this.cuisine !== null) {
                 this.cuisine = null;
                 this.applyFilters();
             }
         },
+
         clearLocation(): void {
             if (this.location !== null) {
                 this.location = null;
                 this.applyFilters();
             }
         },
+
         clearMealType(): void {
             if (this.mealTypes.size !== 0) {
                 this.mealTypes.clear();
                 this.applyFilters();
             }
         },
+
         clearPrice(): void {
             if (this.prices.size === 0) {
                 this.prices.clear();
                 this.applyFilters();
             }
         },
+
         clearFilterOptions(): void {
             // Reset cuisine and location filter data
             this.cuisineFilterOptions = {};
             this.locationFilterDatasets = new LocationFilterDatasets();
         },
 
-        // setters
+        /***** Setters *****/
         setCuisine(cuisine: string): void {
             if (cuisine !== this.cuisine) {
                 this.cuisine = cuisine;
                 this.applyFilters();
             }
         },
+
         setLocation(location: string): void {
             if (location !== this.location) {
                 this.location = location;
                 this.applyFilters();
             }
         },
+
         addMealType(mealType: MealType): void {
             if (!this.mealTypes.has(mealType)) {
                 this.mealTypes.add(mealType);
                 this.applyFilters();
             }
         },
+
         deleteMealType(mealType: MealType): void {
             if (this.mealTypes.has(mealType)) {
                 this.mealTypes.delete(mealType);
                 this.applyFilters();
             }
         },
+
         addPrice(price: DollarSigns): void {
             if (!this.prices.has(price)) {
                 this.prices.add(price);
                 this.applyFilters();
             }
         },
+
         deletePrice(price: DollarSigns): void {
             if (this.prices.has(price)) {
                 this.prices.delete(price);
                 this.applyFilters();
             }
         },
+
         initializeRestaurants(restaurants: Restaurant[]): void {
             this.restaurants = restaurants;
             this.applyFilters();

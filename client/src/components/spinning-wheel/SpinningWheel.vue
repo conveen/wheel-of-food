@@ -8,20 +8,20 @@ import { Segment } from "@/components/spinning-wheel/segment";
 import { SpinningWheel } from "@/components/spinning-wheel/spinningWheel";
 import { useColorPaletteStore } from "@/stores/colorPaletteStore";
 import { useFilterStore } from "@/stores/filterStore";
-import { useRestaurantLruQueueStore } from "@/stores/restaurantLruQueueStore";
-import type { Restaurant } from "@/stores/filterStore";
+import { useRestaurantGroupQueueStore } from "@/stores/restaurantGroupQueueStore";
+import type { RestaurantGroup } from "@/stores/filterStore";
 
 interface SpinningWheelProps {
-    restaurantModalId: string;
+    restaurantGroupModalId: string;
 }
 
 const props = defineProps<SpinningWheelProps>();
 
 const colorPaletteStore = useColorPaletteStore();
 const filterStore = useFilterStore();
-const restaurantLruQueueStore = useRestaurantLruQueueStore();
+const restaurantGroupQueueStore = useRestaurantGroupQueueStore();
 
-/* Update restaurant queue when wheel finishes spinning.
+/* Update restaurant group queue when wheel finishes spinning.
  */
 function spinningWheelCallbackFinished(segmentWithIdx: SegmentWithIdx | null): void {
     if (segmentWithIdx === null) {
@@ -30,11 +30,11 @@ function spinningWheelCallbackFinished(segmentWithIdx: SegmentWithIdx | null): v
     }
 
     const { idx } = segmentWithIdx;
-    const restaurant = filterStore.filteredRestaurants?.at(idx);
-    if (restaurant !== undefined) {
-        console.debug(`Updating restaurant queue with ${restaurant.name}`);
-        restaurantLruQueueStore.insert(restaurant);
-        $(`#${props.restaurantModalId}`).modal("show");
+    const restaurantGroup = filterStore.filteredRestaurantGroups?.at(idx) as RestaurantGroup;
+    if (restaurantGroup !== undefined) {
+        console.debug(`Updating restaurant queue with ${restaurantGroup.name}`);
+        restaurantGroupQueueStore.insert(restaurantGroup);
+        $(`#${props.restaurantGroupModalId}`).modal("show");
     } else {
         console.debug("No restaurants in filtered list");
     }
@@ -99,11 +99,13 @@ filterStore.$onAction(({ store, name, after }) => {
     after((_resolvedValue) => {
         if (name == "applyFilters") {
             wheel.setSegments(
-                (store.filteredRestaurants || []).map((restaurant: Restaurant, idx: number) => {
-                    const segmentColors = colorPaletteStore.spinningWheel.segmentColors;
-                    const fillStyle = segmentColors[(idx + 1) % segmentColors.length];
-                    return new Segment({ fillStyle: fillStyle, text: restaurant.name });
-                })
+                ((store.filteredRestaurantGroups || []) as RestaurantGroup[]).map(
+                    (restaurantGroup: RestaurantGroup, idx: number) => {
+                        const segmentColors = colorPaletteStore.spinningWheel.segmentColors;
+                        const fillStyle = segmentColors[(idx + 1) % segmentColors.length];
+                        return new Segment({ fillStyle: fillStyle, text: restaurantGroup.name });
+                    }
+                )
             );
             wheel.draw();
         }
