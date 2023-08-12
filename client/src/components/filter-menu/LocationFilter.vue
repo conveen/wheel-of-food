@@ -39,9 +39,7 @@ function onInputElementEnter(event: Event) {
 const controllerProps = {
     datasets: {
         cities: () => filterStore.locationFilterDatasets.cities,
-        countries: () => filterStore.locationFilterDatasets.countries,
         neighborhoods: () => filterStore.locationFilterDatasets.neighborhoods,
-        states: () => filterStore.locationFilterDatasets.states,
     },
     identifiers: {
         input: { idName: props.inputId },
