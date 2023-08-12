@@ -208,7 +208,11 @@ class LocationFilterDatasets {
 
     public static genLocationTermFromRestaurant(
         restaurant: Restaurant,
+<<<<<<< HEAD
         granularity: "city" | "neighborhood" | "state" | "country"
+=======
+        granularity: "city" | "neighborhood" | "state" | "country",
+>>>>>>> 3400711 (feat: group restaurants by city during filter process)
     ): string {
         if (granularity == "city") {
             return `${restaurant.city} (${restaurant.state}, ${restaurant.country})`;
