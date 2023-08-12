@@ -32,9 +32,10 @@ function onRestaurantGroupClick(queueIdx: number): void {
         <div id="restaurantGroupQueueCard" class="card">
             <div class="list-group list-group-flush">
                 <a
-                    class="list-group-item list-group-item-action"
                     v-for="(restaurantGroup, queueIdx) in restaurantGroupQueueStore.getQueue()"
                     :key="restaurantGroup.uid"
+                    class="list-group-item list-group-item-action"
+                    href="#"
                     @click.stop="onRestaurantGroupClick(queueIdx)"
                 >
                     {{ restaurantGroup.name }}

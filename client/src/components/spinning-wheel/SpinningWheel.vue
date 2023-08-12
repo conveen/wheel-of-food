@@ -30,11 +30,7 @@ function spinningWheelCallbackFinished(segmentWithIdx: SegmentWithIdx | null): v
     }
 
     const { idx } = segmentWithIdx;
-<<<<<<< HEAD
     const restaurantGroup = filterStore.filteredRestaurantGroups?.at(idx) as RestaurantGroup;
-=======
-    const restaurantGroup = filterStore.filteredRestaurantGroups?.at(idx);
->>>>>>> 3400711 (feat: group restaurants by city during filter process)
     if (restaurantGroup !== undefined) {
         console.debug(`Updating restaurant queue with ${restaurantGroup.name}`);
         restaurantGroupQueueStore.insert(restaurantGroup);

@@ -208,11 +208,7 @@ class LocationFilterDatasets {
 
     public static genLocationTermFromRestaurant(
         restaurant: Restaurant,
-<<<<<<< HEAD
         granularity: "city" | "neighborhood" | "state" | "country"
-=======
-        granularity: "city" | "neighborhood" | "state" | "country",
->>>>>>> 3400711 (feat: group restaurants by city during filter process)
     ): string {
         if (granularity == "city") {
             return `${restaurant.city} (${restaurant.state}, ${restaurant.country})`;
@@ -306,7 +302,7 @@ export interface FilterState {
     cuisine: string | null;
     cuisineFilterOptions: CuisineFilterOptions;
     filteredRestaurantGroups: RestaurantGroup[] | null;
-    location: string | null;
+    locations: Set<string>;
     locationFilterDatasets: LocationFilterDatasets;
     mealTypes: Set<MealType>;
     prices: Set<DollarSigns>;
@@ -337,7 +333,7 @@ export const useFilterStore = defineStore("filter", {
         cuisine: null,
         cuisineFilterOptions: {},
         filteredRestaurantGroups: null,
-        location: null,
+        locations: new Set(),
         locationFilterDatasets: new LocationFilterDatasets(),
         mealTypes: new Set(),
         prices: new Set(),
@@ -353,19 +349,19 @@ export const useFilterStore = defineStore("filter", {
             return this.cuisine === null || restaurant.cuisine === this.cuisine;
         },
 
-        /* Whether restaurant matches the location filter.
+        /* Whether restaurant matches the locations filter.
          *
-         * Either location filter is null (not set), or the city or neighborhood matches.
+         * Either location filter is null (not set), or the city or neighborhood matches at least one location.
          * A match is not just on city or neighborhood name alone,
          * because cities with the same name across state would conflict.
          *
          * @see {@link LocationFilterDatasets.genLocationTermFromRestaurant} for how the location terms are generated.
          */
-        matchesCityNeighborhoodLocationFilter(restaurant: Restaurant): boolean {
+        matchesCityNeighborhoodLocationsFilter(restaurant: Restaurant): boolean {
             const cityTerm = LocationFilterDatasets.genLocationTermFromRestaurant(restaurant, "city");
             const neighborhoodTerm = LocationFilterDatasets.genLocationTermFromRestaurant(restaurant, "neighborhood");
 
-            return this.location === null || cityTerm === this.location || neighborhoodTerm === this.location;
+            return this.locations.size === 0 || this.locations.has(cityTerm) || this.locations.has(neighborhoodTerm);
         },
 
         /* Whether restaurant matches the meal types filter.
@@ -394,7 +390,7 @@ export const useFilterStore = defineStore("filter", {
         matchesCurrentFilters(restaurant: Restaurant): boolean {
             return (
                 this.matchesCuisineFilter(restaurant) &&
-                this.matchesCityNeighborhoodLocationFilter(restaurant) &&
+                this.matchesCityNeighborhoodLocationsFilter(restaurant) &&
                 this.matchesMealTypesFilter(restaurant) &&
                 this.matchesPricesFilter(restaurant)
             );
@@ -408,7 +404,7 @@ export const useFilterStore = defineStore("filter", {
         applyFilters(): void {
             if (this.restaurants) {
                 console.debug("Applying filters to restaurant list");
-                this.clearFilterOptions();
+                this.clearCuisineFilterOptions();
                 const addOne = genAdder(1);
 
                 this.filteredRestaurantGroups = Object.values(
@@ -442,9 +438,13 @@ export const useFilterStore = defineStore("filter", {
             }
         },
 
+        clearCuisineFilterOptions(): void {
+            this.cuisineFilterOptions = {};
+        },
+
         clearLocation(): void {
-            if (this.location !== null) {
-                this.location = null;
+            if (this.locations.size > 0) {
+                this.locations.clear();
                 this.applyFilters();
             }
         },
@@ -463,12 +463,6 @@ export const useFilterStore = defineStore("filter", {
             }
         },
 
-        clearFilterOptions(): void {
-            // Reset cuisine and location filter data
-            this.cuisineFilterOptions = {};
-            this.locationFilterDatasets = new LocationFilterDatasets();
-        },
-
         /***** Setters *****/
         setCuisine(cuisine: string): void {
             if (cuisine !== this.cuisine) {
@@ -477,9 +471,13 @@ export const useFilterStore = defineStore("filter", {
             }
         },
 
-        setLocation(location: string): void {
-            if (location !== this.location) {
-                this.location = location;
+        addLocation(location: string): void {
+            if (this.locations === null) {
+                this.locations = new Set();
+            }
+
+            if (!this.locations.has(location)) {
+                this.locations.add(location);
                 this.applyFilters();
             }
         },
@@ -487,6 +485,13 @@ export const useFilterStore = defineStore("filter", {
         addMealType(mealType: MealType): void {
             if (!this.mealTypes.has(mealType)) {
                 this.mealTypes.add(mealType);
+                this.applyFilters();
+            }
+        },
+
+        deleteLocation(location: string): void {
+            if (this.locations.has(location)) {
+                this.locations.delete(location);
                 this.applyFilters();
             }
         },
