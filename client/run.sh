@@ -127,12 +127,17 @@ run-preview() {
 }
 
 run-publish() {
-    local DEPLOY_ENVIRONMENT="${1:-staging}"
+    local DEPLOY_ENVIRONMENT="${1:-dev}"
 
     run-build
+    # Remove test data from public directory
+    rm -rf dist/data/
 
     local CF_ACCOUNT_ID="cae96dbcbc52802de1148117123c6482"
-    if [ ${DEPLOY_ENVIRONMENT} = "staging" ]
+    if [ ${DEPLOY_ENVIRONMENT} = "dev" ]
+    then
+        local BUCKET_NAME="wheeloffood-codestoragebucket-dev"
+    elif [ ${DEPLOY_ENVIRONMENT} = "staging" ]
     then
         local BUCKET_NAME="wheeloffood-codestoragebucket-staging"
     elif [ ${DEPLOY_ENVIRONMENT} = "prod" ]
