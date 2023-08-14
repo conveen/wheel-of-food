@@ -152,7 +152,7 @@ print-usage() {
     echo "init              initialize repository (should only be run once)"
     echo "lint              lint code with ESLint"
     echo "make-docs         not yet implemented"
-    echo "publish           publish app assets to staging/prod bucket"
+    echo "publish           publish app assets to dev/staging/prod bucket"
     echo "shell             start Bash shell"
     echo "test              run unit tests with Vitest"
     echo "update-deps       update dependencies with npm"

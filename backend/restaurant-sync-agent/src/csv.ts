@@ -42,15 +42,21 @@ export async function* genLineIteratorFromRemoteFile(
     }
 }
 
-export type StringArrayWithNulls = Array<string | null>;
+export type RawCsvValue = string | null;
 
-export type ObjectWithStringKeysAndValues = { [k: string]: string | null };
+export type TransformCsvValue = RawCsvValue | string[];
+
+export type RawCsvValueArray = Array<RawCsvValue>;
+
+export type TransformCsvValueArray = Array<TransformCsvValue>;
+
+export type TransformCsvRecordMap = { [k: string]: TransformCsvValue };
 
 function parseRecordValuesFromCsvLine(
     line: string,
     delimiter: string,
     csvValueExtractorPattern: RegExp
-): StringArrayWithNulls {
+): RawCsvValueArray {
     let record = [];
 
     let match = null;
@@ -82,18 +88,37 @@ function parseRecordValuesFromCsvLine(
     return record;
 }
 
+export type ValueTransformFunc = (columnName: RawCsvValue, value: RawCsvValue) => TransformCsvValue;
+
+function defaultValueTransformFunc(columnName: RawCsvValue, value: RawCsvValue): TransformCsvValue {
+    return value;
+}
+
 function genRecordMapFromCsvLine(
     line: string,
     delimiter: string,
-    columnNames: StringArrayWithNulls,
-    csvValueExtractorPattern: RegExp
-): ObjectWithStringKeysAndValues {
+    columnNames: RawCsvValueArray,
+    csvValueExtractorPattern: RegExp,
+    transformValue: ValueTransformFunc = defaultValueTransformFunc
+): TransformCsvRecordMap {
     const recordValues = parseRecordValuesFromCsvLine(line, delimiter, csvValueExtractorPattern);
     if (recordValues.length !== columnNames.length) {
         throw new Error(`Expected ${columnNames.length} columns but found ${recordValues.length}`);
     }
 
-    return Object.fromEntries(columnNames.map((columnName, idx) => [columnName, recordValues[idx]]));
+    return Object.fromEntries(
+        columnNames.map((columnName, idx) => [columnName, transformValue(columnName, recordValues[idx])])
+    );
+}
+
+/* Props for {@link convertRemoteCsvToJson}.
+ */
+export interface ConvertRemoteCsvToJsonProps {
+    url: string;
+    delimiter?: string;
+    encoding?: string;
+    quoteChar?: string;
+    transformValue?: ValueTransformFunc;
 }
 
 /* Download remote CSV file and convert it to JSON in-memory.
@@ -101,12 +126,16 @@ function genRecordMapFromCsvLine(
  * Supports non-quoted and quoted fields with custom delimiter and quote chars.
  * @see {@link https://www.bennadel.com/blog/1504-ask-ben-parsing-csv-strings-with-javascript-exec-regular-expression-command.htm}
  */
-export async function convertRemoteCsvToJson(
-    url: string,
-    delimiter: string = ",",
-    encoding: string = "utf-8",
-    quoteChar: string = '"'
-): Promise<ObjectWithStringKeysAndValues[]> {
+export async function convertRemoteCsvToJson(props: ConvertRemoteCsvToJsonProps): Promise<TransformCsvRecordMap[]> {
+    // Set default values
+    const {
+        url,
+        delimiter = ",",
+        encoding = "utf-8",
+        quoteChar = '"',
+        transformValue = defaultValueTransformFunc,
+    } = props;
+
     // Regular expressiont to parse individual fields from CSV record
     const csvValueExtractorPattern = new RegExp(
         // Delimiters
@@ -132,7 +161,9 @@ export async function convertRemoteCsvToJson(
     let recordIdx = 0;
     for await (const line of csvLineGenerator) {
         try {
-            records.push(genRecordMapFromCsvLine(line, delimiter, columnNames, csvValueExtractorPattern));
+            records.push(
+                genRecordMapFromCsvLine(line, delimiter, columnNames, csvValueExtractorPattern, transformValue)
+            );
         } catch (err) {
             console.warn(`Failed to parse CSV row ${recordIdx}: ${err}`);
         }

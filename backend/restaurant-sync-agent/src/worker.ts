@@ -14,6 +14,26 @@ export interface Env {
     RESTAURANT_DATA_BUCKET_PATH: string;
 }
 
+/* Transform CSV column values into the types expected by the client app.
+ *
+ * * Leading and trailing whitespace is stripped from every column.
+ * * `mealTypes`: split on comma into an `Array<string>` and remove whitespace from each item.
+ * * `labels`: split on comma into an `Array<string>` and remove whitespace from each item.
+ */
+function transformCsvValue(columnName: csv.RawCsvValue, value: csv.RawCsvValue): csv.TransformCsvValue {
+    if (value === null) {
+        return value;
+    }
+
+    let transformValue: csv.TransformCsvValue = value.trim();
+
+    if (columnName === "mealTypes" || columnName === "labels") {
+        transformValue = transformValue.split(",").map((label) => label.trim());
+    }
+
+    return transformValue;
+}
+
 /* Download master restaurant CSV from OneDrive, convert to JSON, and upload to the target bucket.
  */
 async function syncMasterRestaurantDataFromOneDrive(env: Env): Promise<R2Object> {
@@ -51,7 +71,10 @@ async function syncMasterRestaurantDataFromOneDrive(env: Env): Promise<R2Object>
 
     // Download CSV file and convert to JSON
     console.info("Downloading restaurants CSV file from OneDrive and converting to JSON");
-    const restaurantData = await csv.convertRemoteCsvToJson(driveFileResponse["@microsoft.graph.downloadUrl"]);
+    const restaurantData = await csv.convertRemoteCsvToJson({
+        url: driveFileResponse["@microsoft.graph.downloadUrl"],
+        transformValue: transformCsvValue,
+    });
     console.debug(`Parsed ${restaurantData.length} records from the restaurants CSV`);
 
     // Push JSON data to bucket
