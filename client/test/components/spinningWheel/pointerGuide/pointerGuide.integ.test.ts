@@ -1,10 +1,10 @@
 //@ts-nocheck
 import { describe } from "vitest";
 
-import { PointerGuide } from "@/components/spinning-wheel/pointerGuide";
-import type { DrawPointerGuideProps, PointerGuideProps } from "@/components/spinning-wheel/pointerGuide";
-import { CanvasCtxMock, compareCtxMockMethodCalls } from "test/components/spinning-wheel/canvasCtxMock";
-import { Winwheel } from "test/components/spinning-wheel/Winwheel.mjs";
+import { PointerGuide } from "@/components/spinningWheel/pointerGuide";
+import type { DrawPointerGuideProps, PointerGuideProps } from "@/components/spinningWheel/pointerGuide";
+import { CanvasCtxMock, compareCtxMockMethodCalls } from "test/components/spinningWheel/canvasCtxMock";
+import { Winwheel } from "test/components/spinningWheel/Winwheel.mjs";
 
 function genPointerGuideAndWinwheelFromProps(
     pointerGuideProps: PointerGuideProps,

@@ -2,11 +2,11 @@
 import axios from "axios";
 import { onMounted } from "vue";
 
-import FilterMenu from "@/components/filter-menu/FilterMenu.vue";
-import FilterMenuToggle from "@/components/filter-menu/FilterMenuToggle.vue";
+import FilterMenu from "@/components/filterMenu/FilterMenu.vue";
+import FilterMenuToggle from "@/components/filterMenu/FilterMenuToggle.vue";
 import RestaurantModal from "@/components/RestaurantModal.vue";
 import RestaurantQueue from "@/components/RestaurantQueue.vue";
-import SpinningWheel from "@/components/spinning-wheel/SpinningWheel.vue";
+import SpinningWheel from "@/components/spinningWheel/SpinningWheel.vue";
 import { useFilterStore } from "@/stores/filterStore";
 
 function isLargeDevice(): boolean {

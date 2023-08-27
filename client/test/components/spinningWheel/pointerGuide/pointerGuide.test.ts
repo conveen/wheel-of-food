@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { PointerGuide } from "@/components/spinning-wheel/pointerGuide";
-import { CanvasCtxMock } from "test/components/spinning-wheel/canvasCtxMock";
+import { PointerGuide } from "@/components/spinningWheel/pointerGuide";
+import { CanvasCtxMock } from "test/components/spinningWheel/canvasCtxMock";
 
 describe("PointerGuide", () => {
     const propDefaults = {
