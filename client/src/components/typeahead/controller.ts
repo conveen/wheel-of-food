@@ -128,11 +128,11 @@ export class TypeaheadController<E extends TypeaheadEngine> {
     shouldShowMenu() {
         return (
             this.state.open &&
+            this.state.query.length >= this.options.minLength &&
             this.state.searchResults &&
             Object.values(this.state.searchResults).filter(
                 (datasetSearchResult) => datasetSearchResult.resultSet.length > 0
-            ).length > 0 &&
-            this.state.query.length >= this.options.minLength
+            ).length > 0
         );
     }
 

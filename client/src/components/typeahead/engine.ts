@@ -64,7 +64,8 @@ export class SimpleTypeaheadEngine {
     private genSearcherFromSubstring(query: string): (term: string) => number {
         return (term) => {
             const transformedTerm = this.caseInsensitive ? term.toLowerCase() : term;
-            return transformedTerm.indexOf(query);
+            const transformedQuery = this.caseInsensitive ? query.toLowerCase() : query;
+            return transformedTerm.indexOf(transformedQuery);
         };
     }
 
