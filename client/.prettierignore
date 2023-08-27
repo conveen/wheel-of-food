@@ -9,4 +9,4 @@ dist/
 coverage/
 
 # Winwheel.js - leave as exact original version
-test/components/spinning-wheel/Winwheel.js
+test/components/spinningWheel/Winwheel.js

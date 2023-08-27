@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { Pins } from "@/components/spinning-wheel/pins";
-import { CanvasCtxMock } from "test/components/spinning-wheel/canvasCtxMock";
+import { Pins } from "@/components/spinningWheel/pins";
+import { CanvasCtxMock } from "test/components/spinningWheel/canvasCtxMock";
 
 describe("Pins", () => {
     const propDefaults = {

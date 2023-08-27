@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import CuisineFilter from "@/components/filter-menu/CuisineFilter.vue";
-import LocationFilter from "@/components/filter-menu/LocationFilter.vue";
-import MealTypeFilter from "@/components/filter-menu/MealTypeFilter.vue";
-import PriceFilter from "@/components/filter-menu/PriceFilter.vue";
+import CuisineFilter from "@/components/filterMenu/CuisineFilter.vue";
+import LocationFilter from "@/components/filterMenu/LocationFilter.vue";
+import MealTypeFilter from "@/components/filterMenu/MealTypeFilter.vue";
+import PriceFilter from "@/components/filterMenu/PriceFilter.vue";
 import { useColorPaletteStore } from "@/stores/colorPaletteStore";
 
 interface FilterMenuProps {

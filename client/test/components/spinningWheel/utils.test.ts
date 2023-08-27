@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import * as utils from "@/components/spinning-wheel/utils";
+import * as utils from "@/components/spinningWheel/utils";
 
 describe("degreesToRadians", () => {
     it.each([

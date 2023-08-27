@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Animation } from "@/components/spinning-wheel/animation";
+import { Animation } from "@/components/spinningWheel/animation";
 import type {
     AnimationDirection,
     AnimationProps,
     AnimationType,
     SegmentWithIdx,
     SetForTypeProps,
-} from "@/components/spinning-wheel/animation";
+} from "@/components/spinningWheel/animation";
 import type { SpinToStopTestContext } from "./spinToStopTestContext";
 
 describe("Animation", () => {

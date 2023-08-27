@@ -1,11 +1,11 @@
 // @ts-nocheck
 import { describe, expect, it, vi } from "vitest";
 
-import { Segment } from "@/components/spinning-wheel/segment";
-import { SpinningWheel } from "@/components/spinning-wheel/spinningWheel";
-import type { SpinningWheelProps } from "@/components/spinning-wheel/spinningWheel";
-import { CanvasCtxMock, compareCtxMockMethodCalls } from "test/components/spinning-wheel/canvasCtxMock";
-import { Segment as WinwheelSegment, Winwheel } from "test/components/spinning-wheel/Winwheel";
+import { Segment } from "@/components/spinningWheel/segment";
+import { SpinningWheel } from "@/components/spinningWheel/spinningWheel";
+import type { SpinningWheelProps } from "@/components/spinningWheel/spinningWheel";
+import { CanvasCtxMock, compareCtxMockMethodCalls } from "test/components/spinningWheel/canvasCtxMock";
+import { Segment as WinwheelSegment, Winwheel } from "test/components/spinningWheel/Winwheel";
 
 const WHEEL_PRIMITIVE_PROPERTIES = [
     "canvasId",

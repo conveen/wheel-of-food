@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { Segment } from "@/components/spinning-wheel/segment";
-import { Segment as WinwheelSegment } from "test/components/spinning-wheel/Winwheel.mjs";
+import { Segment } from "@/components/spinningWheel/segment";
+import { Segment as WinwheelSegment } from "test/components/spinningWheel/Winwheel.mjs";
 
 describe("Segment.changeImage", () => {
     it("matches Winwheel's Segment.changeImage()", () => {

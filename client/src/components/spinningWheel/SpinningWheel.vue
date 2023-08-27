@@ -3,9 +3,9 @@ import "bootstrap";
 import $ from "jquery";
 import { onMounted, onUpdated } from "vue";
 
-import type { SegmentWithIdx } from "@/components/spinning-wheel/animation";
-import { Segment } from "@/components/spinning-wheel/segment";
-import { SpinningWheel } from "@/components/spinning-wheel/spinningWheel";
+import type { SegmentWithIdx } from "@/components/spinningWheel/animation";
+import { Segment } from "@/components/spinningWheel/segment";
+import { SpinningWheel } from "@/components/spinningWheel/spinningWheel";
 import { useColorPaletteStore } from "@/stores/colorPaletteStore";
 import { useFilterStore } from "@/stores/filterStore";
 import { useRestaurantGroupQueueStore } from "@/stores/restaurantGroupQueueStore";
