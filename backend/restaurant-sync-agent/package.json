@@ -21,7 +21,7 @@
         "c8": "^8.0.0",
         "eslint": "^8.5.0",
         "prettier": "^2.5.1",
-        "typescript": "~4.7.4",
+        "typescript": "~5.2.2",
         "wrangler": "^3.0.0"
     }
 }
