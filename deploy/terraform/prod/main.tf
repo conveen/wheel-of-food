@@ -41,3 +41,9 @@ resource "cloudflare_logpush_job" "restaurant_sync_agent" {
     dataset = local.config.stage.restaurant_sync_agent_logpush_job.dataset
     destination_conf = "r2://${cloudflare_r2_bucket.restaurant_sync_agent_logs.name}/restaurant_sync_agent_logs?account-id=${cloudflare_zone.wofapp_io.account_id}&access-key-id=${var.restaurant_sync_agent_bucket_access_key_id}&secret-access-key=${var.restaurant_sync_agent_bucket_secret_access_key}"
 }
+
+resource "cloudflare_r2_bucket" "code_storage_bucket" {
+    account_id = local.config.stage.account_id
+    name = local.config.stage.code_storage_bucket.name
+    location = local.config.stage.code_storage_bucket.location
+}
