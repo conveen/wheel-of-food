@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import "bootstrap";
 import $ from "jquery";
-import { onMounted, onUpdated } from "vue";
+import { onUpdated } from "vue";
 
 import type { SegmentWithIdx } from "@/components/spinningWheel/animation";
 import { Segment } from "@/components/spinningWheel/segment";
@@ -16,6 +16,7 @@ interface SpinningWheelProps {
 }
 
 const props = defineProps<SpinningWheelProps>();
+const CANVAS_ID = "spinningWheel";
 
 const colorPaletteStore = useColorPaletteStore();
 const filterStore = useFilterStore();
@@ -91,8 +92,11 @@ function onWheelClick(event: Event): void {
     }
 }
 
-onMounted(() => {
-    wheel.setCanvasById("spinningWheel");
+onUpdated(() => {
+    if (filterStore.locations.size > 0) {
+        wheel.setCanvasById(CANVAS_ID);
+        wheel.draw();
+    }
 });
 
 filterStore.$onAction(({ store, name, after }) => {
@@ -114,9 +118,18 @@ filterStore.$onAction(({ store, name, after }) => {
 </script>
 
 <template>
-    <canvas id="spinningWheel" width="500" height="500" @click.self="onWheelClick">
-        Canvas not supported in your browser, please try using another browser.
-    </canvas>
+    <div v-if="filterStore.locations.size === 0" class="text-center">Add a location filter to start spinning!</div>
+    <div v-else-if="filterStore.filteredRestaurantGroups?.length === 0" class="text-center">
+        No restaurants match your filters, try updating them to spin!
+    </div>
+    <div v-else-if="(filterStore.filteredRestaurantGroups?.length || 0) > 75" class="text-center">
+        That's a lot of restaurants! Try updating the filters to narrow down the list.
+    </div>
+    <div v-else>
+        <canvas :id="CANVAS_ID" width="500" height="500" @click.self="onWheelClick">
+            Canvas not supported in your browser, please try using another browser.
+        </canvas>
+    </div>
 </template>
 
 <style scoped></style>
