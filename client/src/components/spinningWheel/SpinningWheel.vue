@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import "bootstrap";
 import $ from "jquery";
-import { onUpdated } from "vue";
+import { onMounted } from "vue";
 
 import type { SegmentWithIdx } from "@/components/spinningWheel/animation";
 import { Segment } from "@/components/spinningWheel/segment";
@@ -62,10 +62,37 @@ const wheel = new SpinningWheel(
         textFontSize: 15,
         responsive: {
             enabled: true,
+            scaleHeight: true,
         },
     },
     false
 );
+
+function setWheelSegmentsFromRestaurantGroupsAndDraw() {
+    wheel.setSegments(
+        ((filterStore.filteredRestaurantGroups || []) as RestaurantGroup[]).map(
+            (restaurantGroup: RestaurantGroup, idx: number) => {
+                const segmentColors = colorPaletteStore.spinningWheel.segmentColors;
+                const fillStyle = segmentColors[(idx + 1) % segmentColors.length];
+                return new Segment({ fillStyle: fillStyle, text: restaurantGroup.name });
+            }
+        )
+    );
+    wheel.draw();
+}
+
+onMounted(() => {
+    wheel.setCanvasById(CANVAS_ID);
+    setWheelSegmentsFromRestaurantGroupsAndDraw();
+});
+
+filterStore.$onAction(({ store, name, after }) => {
+    after((_resolvedValue) => {
+        if (name === "applyFilters") {
+            setWheelSegmentsFromRestaurantGroupsAndDraw();
+        }
+    });
+});
 
 /* Handle wheel click event.
 
@@ -91,45 +118,12 @@ function onWheelClick(event: Event): void {
         wheel.startAnimation();
     }
 }
-
-onUpdated(() => {
-    if (filterStore.locations.size > 0) {
-        wheel.setCanvasById(CANVAS_ID);
-        wheel.draw();
-    }
-});
-
-filterStore.$onAction(({ store, name, after }) => {
-    after((_resolvedValue) => {
-        if (name == "applyFilters") {
-            wheel.setSegments(
-                ((store.filteredRestaurantGroups || []) as RestaurantGroup[]).map(
-                    (restaurantGroup: RestaurantGroup, idx: number) => {
-                        const segmentColors = colorPaletteStore.spinningWheel.segmentColors;
-                        const fillStyle = segmentColors[(idx + 1) % segmentColors.length];
-                        return new Segment({ fillStyle: fillStyle, text: restaurantGroup.name });
-                    }
-                )
-            );
-            wheel.draw();
-        }
-    });
-});
 </script>
 
 <template>
-    <div v-if="filterStore.locations.size === 0" class="text-center">Add a location filter to start spinning!</div>
-    <div v-else-if="filterStore.filteredRestaurantGroups?.length === 0" class="text-center">
-        No restaurants match your filters, try updating them to spin!
-    </div>
-    <div v-else-if="(filterStore.filteredRestaurantGroups?.length || 0) > 75" class="text-center">
-        That's a lot of restaurants! Try updating the filters to narrow down the list.
-    </div>
-    <div v-else>
-        <canvas :id="CANVAS_ID" width="500" height="500" @click.self="onWheelClick">
-            Canvas not supported in your browser, please try using another browser.
-        </canvas>
-    </div>
+    <canvas :id="CANVAS_ID" width="500" height="500" @click.self="onWheelClick">
+        Canvas not supported in your browser, please try using another browser.
+    </canvas>
 </template>
 
 <style scoped></style>

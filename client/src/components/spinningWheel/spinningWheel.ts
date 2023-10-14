@@ -551,21 +551,23 @@ export class SpinningWheel {
                     ? this.responsiveState.canvasWidth
                     : windowInnerWidth;
             const percentChange = width / this.responsiveState.canvasWidth;
-            this.canvas!.width = this.responsiveState.canvasWidth * percentChange;
+            if (percentChange < 1.0) {
+                this.canvas!.width = this.responsiveState.canvasWidth * percentChange;
 
-            if (this.responsiveState.scaleHeight) {
-                const scaledHeight = this.responsiveState.canvasHeight * percentChange;
-                const height =
-                    scaledHeight < this.responsiveState.minHeight
-                        ? this.responsiveState.minHeight
-                        : scaledHeight > this.responsiveState.canvasHeight
-                        ? this.responsiveState.canvasHeight
-                        : scaledHeight;
-                this.canvas!.height = height;
+                if (this.responsiveState.scaleHeight) {
+                    const scaledHeight = this.responsiveState.canvasHeight * percentChange;
+                    const height =
+                        scaledHeight < this.responsiveState.minHeight
+                            ? this.responsiveState.minHeight
+                            : scaledHeight > this.responsiveState.canvasHeight
+                            ? this.responsiveState.canvasHeight
+                            : scaledHeight;
+                    this.canvas!.height = height;
+                }
+
+                this.scaleFactor = percentChange;
+                this.draw();
             }
-
-            this.scaleFactor = percentChange;
-            this.draw();
         }
     }
 

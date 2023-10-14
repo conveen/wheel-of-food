@@ -46,7 +46,18 @@ onMounted(() => {
         <div class="col-md-0 col-lg-3"></div>
         <div class="col-md-12 col-lg-6">
             <div class="row justify-content-center">
-                <SpinningWheel restaurant-group-modal-id="restaurantGroupModal" />
+                <div v-if="filterStore.locations.size === 0" class="text-center">
+                    Add a location filter to start spinning!
+                </div>
+                <div v-else-if="filterStore.filteredRestaurantGroups?.length === 0" class="text-center">
+                    No restaurants match your filters, try updating them to spin!
+                </div>
+                <div v-else-if="(filterStore.filteredRestaurantGroups?.length ?? 0) > 75" class="text-center">
+                    That's a lot of restaurants! Try updating the filters to narrow down the list.
+                </div>
+                <div v-else>
+                    <SpinningWheel restaurant-group-modal-id="restaurantGroupModal" />
+                </div>
             </div>
         </div>
         <div class="col-md-12 col-lg-3">
