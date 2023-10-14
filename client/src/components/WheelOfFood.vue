@@ -44,7 +44,7 @@ onMounted(() => {
     <div class="row">
         <FilterMenu :filter-menu-id="filterMenuId" :show-filter-menu="isLargeDevice()" />
         <div class="col-md-0 col-lg-3"></div>
-        <div class="col-md-12 col-lg-6">
+        <div class="col-md-12 col-lg-6 mb-4">
             <div class="row justify-content-center">
                 <div v-if="filterStore.locations.size === 0" class="text-center">
                     Add a location filter to start spinning!
