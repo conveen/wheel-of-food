@@ -19,15 +19,25 @@ export const useRestaurantGroupQueueStore = defineStore("restaurantGroupQueue", 
         trackingSet: new Set(),
     }),
 
-    actions: {
+    getters: {
+        peek(): RestaurantGroup | null {
+            return (this.queue.at(-1) as RestaurantGroup) || null;
+        },
+
         getLatestRestaurantGroup(): RestaurantGroup | null {
-            return this.peek();
+            return this.peek;
         },
 
         getQueue(): RestaurantGroup[] {
             return this.queue.slice().reverse() as RestaurantGroup[];
         },
 
+        size(): number {
+            return this.queue.length;
+        },
+    },
+
+    actions: {
         clear(): void {
             this.queue.length = 0;
             this.trackingSet.clear();
@@ -38,19 +48,20 @@ export const useRestaurantGroupQueueStore = defineStore("restaurantGroupQueue", 
             // otherwise, evict oldest entry if size is too big and add item to the front
             if (this.trackingSet.has(restaurantGroup.uid)) {
                 const idx = this.queue.findIndex((rg) => rg.uid === restaurantGroup.uid);
-                this.queue.splice(idx, 1);
+                if (idx !== -1) {
+                    this.queue.splice(idx, 1);
+                }
                 this.queue.push(restaurantGroup);
             } else {
-                if (this.queue.length === this.maximumSize) {
-                    this.queue.splice(0, 1);
+                if (this.queue.length >= this.maximumSize) {
+                    const [evicted] = this.queue.splice(0, 1);
+                    if (evicted !== undefined) {
+                        this.trackingSet.delete(evicted.uid);
+                    }
                 }
                 this.queue.push(restaurantGroup);
                 this.trackingSet.add(restaurantGroup.uid);
             }
-        },
-
-        peek(): RestaurantGroup | null {
-            return (this.queue.at(-1) as RestaurantGroup) || null;
         },
 
         pop(): RestaurantGroup | null {
@@ -60,10 +71,6 @@ export const useRestaurantGroupQueueStore = defineStore("restaurantGroupQueue", 
             }
             this.trackingSet.delete(restaurantGroup.uid);
             return restaurantGroup;
-        },
-
-        size(): number {
-            return this.queue.length;
         },
     },
 });

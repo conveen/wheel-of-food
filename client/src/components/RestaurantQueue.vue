@@ -14,7 +14,7 @@ const props = defineProps<RestaurantQueueProps>();
 const restaurantGroupQueueStore = useRestaurantGroupQueueStore();
 
 function onRestaurantGroupClick(queueIdx: number): void {
-    const restaurantGroup = restaurantGroupQueueStore.getQueue()[queueIdx];
+    const restaurantGroup = restaurantGroupQueueStore.getQueue[queueIdx];
     console.debug(`Updating restaurant queue with ${restaurantGroup.name}`);
     restaurantGroupQueueStore.insert(restaurantGroup);
     $(`#${props.restaurantGroupModalId}`).modal("show");
@@ -22,7 +22,7 @@ function onRestaurantGroupClick(queueIdx: number): void {
 </script>
 
 <template>
-    <div v-if="restaurantGroupQueueStore.size() > 0">
+    <div v-if="restaurantGroupQueueStore.size > 0">
         <div class="form-group" style="margin-bottom: 0rem">
             <span class="restaurant-group-queue-icon">
                 <HandWithIndexFingerIcon />
@@ -32,7 +32,7 @@ function onRestaurantGroupClick(queueIdx: number): void {
         <div id="restaurantGroupQueueCard" class="card">
             <div class="list-group list-group-flush">
                 <a
-                    v-for="(restaurantGroup, queueIdx) in restaurantGroupQueueStore.getQueue()"
+                    v-for="(restaurantGroup, queueIdx) in restaurantGroupQueueStore.getQueue"
                     :key="restaurantGroup.uid"
                     class="list-group-item list-group-item-action"
                     href="#"
