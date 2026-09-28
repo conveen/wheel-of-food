@@ -18,11 +18,15 @@ export interface Env {
  *
  * * Leading and trailing whitespace is stripped from every column.
  * * `mealTypes`: split on comma into an `Array<string>` and remove whitespace from each item.
+ *   An empty cell becomes `[]`, not `null` — the client's `Restaurant.mealTypes` type is
+ *   never nullable, and `filterStore.matchesMealTypesFilter` throws on `null`.
  * * `labels`: split on comma into an `Array<string>` and remove whitespace from each item.
+ *   An empty cell becomes `[]`, not `null`, for the same reason (`Restaurant.labels` is
+ *   never nullable).
  */
 function transformCsvValue(columnName: csv.RawCsvValue, value: csv.RawCsvValue): csv.TransformCsvValue {
     if (value === null) {
-        return value;
+        return columnName === "mealTypes" || columnName === "labels" ? [] : value;
     }
 
     let transformValue: csv.TransformCsvValue = value.trim();
@@ -94,6 +98,11 @@ async function syncMasterRestaurantDataFromOneDrive(env: Env): Promise<R2Object>
 
 export default {
     async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
-        await syncMasterRestaurantDataFromOneDrive(env);
+        try {
+            await syncMasterRestaurantDataFromOneDrive(env);
+        } catch (err) {
+            console.error(`Restaurant data sync failed for scheduled cron "${event.cron}":`, err);
+            throw err;
+        }
     },
 };

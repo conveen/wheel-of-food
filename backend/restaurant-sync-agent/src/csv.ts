@@ -25,7 +25,7 @@ export async function* genLineIteratorFromRemoteFile(
         const hasNewline = newlinePattern.exec(chunk);
         // If no newline characters in chunk, read the next chunk and append to remainder
         if (!hasNewline) {
-            let remainder = chunk.substr(startIdx);
+            let remainder = chunk.slice(startIdx);
             ({ value: chunk, done: streamIsEmpty } = await reader.read());
             chunk = remainder + (chunk ? textDecoder.decode(chunk, { stream: true }) : "");
             startIdx = newlinePattern.lastIndex = 0;
@@ -36,9 +36,13 @@ export async function* genLineIteratorFromRemoteFile(
         startIdx = newlinePattern.lastIndex;
     }
 
+    // Flush any state the decoder is still holding onto (e.g. a multi-byte
+    // character split across the final chunk boundary) now that the stream has ended.
+    chunk += textDecoder.decode();
+
     // Yield last line if it did not end with newline character
     if (startIdx < chunk.length) {
-        yield chunk.substr(startIdx);
+        yield chunk.slice(startIdx);
     }
 }
 
@@ -61,6 +65,16 @@ function parseRecordValuesFromCsvLine(
 
     let match = null;
     while ((match = csvValueExtractorPattern.exec(line.trim())) !== null) {
+        // A zero-length match only occurs on an empty (or now-empty-after-trim) line,
+        // where neither a real delimiter nor a value is present to match. `exec` does
+        // not advance `lastIndex` on its own for a zero-length match, so without this
+        // guard the same empty match is returned forever and this loop never
+        // terminates. Advance past it manually and stop: an empty line has no columns.
+        if (match[0].length === 0) {
+            csvValueExtractorPattern.lastIndex += 1;
+            break;
+        }
+
         const matchDelimiter = match[1];
         // Skip if matched delimiter is not the right delimiter
         if (matchDelimiter.length && matchDelimiter !== delimiter) {
@@ -160,6 +174,13 @@ export async function convertRemoteCsvToJson(props: ConvertRemoteCsvToJsonProps)
     const records = [];
     let recordIdx = 0;
     for await (const line of csvLineGenerator) {
+        // Skip blank rows (common as a trailing artifact of Excel/Sheets exports)
+        // instead of letting them fail the column-count check below and log a warning.
+        if (line.trim().length === 0) {
+            recordIdx++;
+            continue;
+        }
+
         try {
             records.push(
                 genRecordMapFromCsvLine(line, delimiter, columnNames, csvValueExtractorPattern, transformValue)

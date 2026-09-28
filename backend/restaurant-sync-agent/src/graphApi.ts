@@ -61,7 +61,7 @@ export interface GetDriveForUserPrincipalResponse {
     driveType: string;
     createdBy: {
         user: {
-            jdisplayName: string;
+            displayName: string;
         };
     };
     lastModifiedBy: {
@@ -89,13 +89,16 @@ export async function getDriveForUserPrincipal(
     userPrincipal: string,
     graphApiAccessConfig: GraphApiAccessConfig
 ): Promise<GetDriveForUserPrincipalResponse> {
-    const url = `${graphApiAccessConfig.graphRootUrl}/users/${userPrincipal}/drive`;
+    const url = `${graphApiAccessConfig.graphRootUrl}/users/${encodeURIComponent(userPrincipal)}/drive`;
     const response = await fetch(url, {
         method: "GET",
         headers: new Headers({
             Authorization: `Bearer ${graphApiAccessConfig.accessToken}`,
         }),
     });
+    if (!response.ok) {
+        throw new Error(`Failed to get OneDrive metadata for user principal ${userPrincipal}: ${response.statusText}`);
+    }
     return response.json() as Promise<GetDriveForUserPrincipalResponse>;
 }
 
@@ -154,12 +157,18 @@ export async function getDriveFileByPathFromRoot(
     filePath: string,
     graphApiAccessConfig: GraphApiAccessConfig
 ): Promise<GetDriveFileByPathFromRootResponse> {
-    const url = `${graphApiAccessConfig.graphRootUrl}/drives/${driveId}/root:/${filePath}`;
+    // Encode each path segment individually rather than the whole path — the Graph
+    // API's `root:/{path}` addressing needs literal `/` separators between segments.
+    const encodedFilePath = filePath.split("/").map(encodeURIComponent).join("/");
+    const url = `${graphApiAccessConfig.graphRootUrl}/drives/${encodeURIComponent(driveId)}/root:/${encodedFilePath}`;
     const response = await fetch(url, {
         method: "GET",
         headers: new Headers({
             Authorization: `Bearer ${graphApiAccessConfig.accessToken}`,
         }),
     });
+    if (!response.ok) {
+        throw new Error(`Failed to get drive file metadata for path ${filePath}: ${response.statusText}`);
+    }
     return response.json() as Promise<GetDriveFileByPathFromRootResponse>;
 }
