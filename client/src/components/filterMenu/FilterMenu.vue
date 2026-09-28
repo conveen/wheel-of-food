@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from "vue";
+
 import CuisineFilter from "@/components/filterMenu/CuisineFilter.vue";
 import LocationFilter from "@/components/filterMenu/LocationFilter.vue";
 import MealTypeFilter from "@/components/filterMenu/MealTypeFilter.vue";
@@ -13,10 +15,13 @@ interface FilterMenuProps {
 const colorPaletteStore = useColorPaletteStore();
 const props = defineProps<FilterMenuProps>();
 
-let menuClass = "filter-menu col-md-12 col-lg-3 collapse navbar-collapse";
-if (props.showFilterMenu) {
-    menuClass = `${menuClass} show`;
-}
+// Computed (rather than a value derived once at setup) so the menu's shown/hidden
+// class stays in sync as `showFilterMenu` changes after mount, e.g. when the
+// viewport crosses the large-device breakpoint.
+const menuClass = computed(() => {
+    const baseClass = "filter-menu col-md-12 col-lg-3 collapse navbar-collapse";
+    return props.showFilterMenu ? `${baseClass} show` : baseClass;
+});
 const filterClass = "col-xs-12 col-sm-6 col-lg-12 pl-0 pr-0";
 </script>
 

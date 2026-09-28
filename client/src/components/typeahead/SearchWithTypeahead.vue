@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive } from "vue";
+import { onUnmounted, reactive } from "vue";
 
 import XCircleIcon from "@/components/icons/XCircleIcon.vue";
 import type { TypeaheadControllerProps } from "@/components/typeahead/controller";
@@ -22,6 +22,10 @@ const typeaheadController = reactive(
         ...props.controllerProps,
     })
 );
+
+onUnmounted(() => {
+    typeaheadController.removeCloseTypeaheadOnClickOutsideInputListener();
+});
 </script>
 
 <template>

@@ -66,6 +66,7 @@ function eventHandlerNoOp(_event: Event): void {}
 export class TypeaheadController<E extends TypeaheadEngine> {
     readonly options: TypeaheadControllerOptions<E>;
     state: TypeaheadControllerState;
+    private closeTypeaheadOnClickOutsideInputListener: EventHandler | null = null;
 
     constructor(props: TypeaheadControllerProps<E>) {
         this.options = {
@@ -102,14 +103,28 @@ export class TypeaheadController<E extends TypeaheadEngine> {
 
     addCloseTypeaheadOnClickOutsideInputListener() {
         if (!this.state.setCloseTypeaheadOnClickOutsideInput) {
-            document.addEventListener("click", (event: Event) => {
+            this.closeTypeaheadOnClickOutsideInputListener = (event: Event) => {
                 const eventTarget: HTMLElement = event.target as HTMLElement;
                 if (eventTarget.id !== this.options.identifiers.input.idName) {
                     this.closeMenu();
                 }
-            });
+            };
+            document.addEventListener("click", this.closeTypeaheadOnClickOutsideInputListener);
             this.state.setCloseTypeaheadOnClickOutsideInput = true;
             console.debug("Added event handler to close menu after click outside of typeahead component");
+        }
+    }
+
+    /* Remove the document-level click listener added by {@link addCloseTypeaheadOnClickOutsideInputListener}.
+     *
+     * Must be called when the owning component unmounts, otherwise every remount of a component
+     * that constructs a new `TypeaheadController` leaks another `document` click listener.
+     */
+    removeCloseTypeaheadOnClickOutsideInputListener(): void {
+        if (this.closeTypeaheadOnClickOutsideInputListener !== null) {
+            document.removeEventListener("click", this.closeTypeaheadOnClickOutsideInputListener);
+            this.closeTypeaheadOnClickOutsideInputListener = null;
+            this.state.setCloseTypeaheadOnClickOutsideInput = false;
         }
     }
 
