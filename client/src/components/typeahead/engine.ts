@@ -52,7 +52,7 @@ export class SimpleTypeaheadEngine {
     readonly useRegex: boolean;
 
     constructor(options: SimpleTypeaheadEngineProps) {
-        this.caseInsensitive = options.caseInsensitive || true;
+        this.caseInsensitive = options.caseInsensitive ?? true;
         this.sorter = options.sorter || this.defaultSorter;
         this.useRegex = options.useRegex || false;
     }
@@ -88,8 +88,7 @@ export class SimpleTypeaheadEngine {
             const contextStart = genSearchContextStart(datum.term);
 
             if (contextStart !== -1) {
-                const contextEnd =
-                    datum.term.length - contextStart < query.length ? contextStart + query.length : datum.term.length;
+                const contextEnd = Math.min(contextStart + query.length, datum.term.length);
 
                 resultSet.push({
                     context: {

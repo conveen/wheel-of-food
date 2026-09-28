@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import axios from "axios";
-import { onMounted } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 
 import FilterMenu from "@/components/filterMenu/FilterMenu.vue";
 import FilterMenuToggle from "@/components/filterMenu/FilterMenuToggle.vue";
@@ -9,17 +9,20 @@ import RestaurantQueue from "@/components/RestaurantQueue.vue";
 import SpinningWheel from "@/components/spinningWheel/SpinningWheel.vue";
 import { useFilterStore } from "@/stores/filterStore";
 
-function isLargeDevice(): boolean {
-    if (window.matchMedia("(min-width: 992px)").matches) {
-        return true;
-    }
-
-    return false;
-}
-
 const filterMenuId = "filterMenu";
 
 const filterStore = useFilterStore();
+
+// Tracks whether the viewport currently matches the "large device" breakpoint.
+// Uses a MediaQueryList change listener (rather than checking window size once
+// at setup) so the filter menu's default open/closed state stays correct across
+// resizes/orientation changes, not just at initial mount.
+const largeDeviceMediaQuery = window.matchMedia("(min-width: 992px)");
+const isLargeDevice = ref(largeDeviceMediaQuery.matches);
+
+function onLargeDeviceMediaQueryChange(event: MediaQueryListEvent): void {
+    isLargeDevice.value = event.matches;
+}
 
 onMounted(() => {
     console.debug("Loading restaurants");
@@ -32,17 +35,23 @@ onMounted(() => {
         .catch((err) => {
             console.error("Failed to load restaurants: ", err);
         });
+
+    largeDeviceMediaQuery.addEventListener("change", onLargeDeviceMediaQueryChange);
+});
+
+onUnmounted(() => {
+    largeDeviceMediaQuery.removeEventListener("change", onLargeDeviceMediaQueryChange);
 });
 </script>
 
 <template>
     <div class="row">
         <div class="col">
-            <FilterMenuToggle :filter-menu-id="filterMenuId" :show-filter-menu="isLargeDevice()" />
+            <FilterMenuToggle :filter-menu-id="filterMenuId" :show-filter-menu="isLargeDevice" />
         </div>
     </div>
     <div class="row">
-        <FilterMenu :filter-menu-id="filterMenuId" :show-filter-menu="isLargeDevice()" />
+        <FilterMenu :filter-menu-id="filterMenuId" :show-filter-menu="isLargeDevice" />
         <div class="col-md-0 col-lg-3"></div>
         <div class="col-md-12 col-lg-6 mb-4">
             <div class="row justify-content-center">

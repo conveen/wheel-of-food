@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import { storeToRefs } from "pinia";
-import { reactive } from "vue";
-
 import LocationFilterIcon from "@/components/icons/LocationFilterIcon.vue";
 import SearchWithTypeahead from "@/components/typeahead/SearchWithTypeahead.vue";
 import { useFilterStore } from "@/stores/filterStore";
