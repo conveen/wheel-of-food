@@ -5,10 +5,10 @@
         "ignoreUnknown": false,
         "includes": [
             "**",
-            "!public/data/restaurants/",
-            "!testdata/restaurants/",
-            "!**/dist/",
-            "!**/coverage/",
+            "!public/data/restaurants/**",
+            "!testdata/restaurants/**",
+            "!**/dist/**",
+            "!**/coverage/**",
             "!test/components/spinningWheel/Winwheel.mjs"
         ]
     },
