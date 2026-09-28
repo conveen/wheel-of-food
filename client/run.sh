@@ -93,12 +93,12 @@ run-dev() {
 }
 
 run-fmt() {
-    info "Formatting code with Prettier"
+    info "Formatting code with Biome"
     npm run fmt
 }
 
 run-fmt-check() {
-    info "Checking code format with Prettier"
+    info "Checking code format with Biome"
     npm run fmt:check
 }
 
@@ -113,7 +113,7 @@ run-init() {
 }
 
 run-lint() {
-    info "Linting code with ESLint"
+    info "Linting code with Biome"
     npm run lint
 }
 
@@ -177,10 +177,10 @@ print-usage() {
     echo "clean             remove build artifacts"
     echo "dev               run dev server"
     echo "exec              execute arbitrary shell commands"
-    echo "fmt               format code with Prettier"
-    echo "fmt-check         check code format with Prettier"
+    echo "fmt               format code with Biome"
+    echo "fmt-check         check code format with Biome"
     echo "init              initialize repository (should only be run once)"
-    echo "lint              lint code with ESLint"
+    echo "lint              lint code with Biome"
     echo "make-docs         not yet implemented"
     echo "preview           run server to preview production build"
     echo "publish           publish app assets to staging/prod bucket"
