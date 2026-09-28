@@ -9,27 +9,76 @@ updates:
     directory: "/build-support/docker/"
     schedule:
       interval: "weekly"
+    commit-message:
+      prefix: "chore(docker-deps)"
+    labels:
+      - "dependencies"
+      - "docker"
 
   - package-ecosystem: "github-actions"
     # Workflow files are stored in the default path .github/workflows
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      # Minor/patch action bumps are low-risk; land them together to cut down
+      # on PR noise. Majors stay ungrouped so they get individual review.
+      github-actions:
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: "chore(actions-deps)"
+    labels:
+      - "dependencies"
+      - "github-actions"
 
   # Client (frontend) dependencies
   - package-ecosystem: "npm"
     directory: "/client/"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      # Group low-risk dev-tooling bumps (lint/format/test/types) into a single
+      # PR instead of one per package; runtime deps and any major bump stay
+      # individual so they get a real look before merging.
+      dev-dependencies:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: "chore(client-deps)"
+    labels:
+      - "dependencies"
+      - "client"
 
   # Restaurant sync Cloudflare Worker dependencies
   - package-ecosystem: "npm"
     directory: "/backend/restaurant-sync-agent/"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      dev-dependencies:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: "chore(backend-deps)"
+    labels:
+      - "dependencies"
+      - "backend"
 
   # Terraform provider dependencies
   - package-ecosystem: "terraform"
     directory: "/deploy/terraform/"
     schedule:
       interval: "weekly"
+    commit-message:
+      prefix: "chore(terraform-deps)"
+    labels:
+      - "dependencies"
+      - "terraform"
