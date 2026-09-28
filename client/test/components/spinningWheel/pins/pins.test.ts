@@ -1,7 +1,6 @@
-import { describe, expect, it } from "vitest";
-
-import { Pins } from "@/components/spinningWheel/pins";
 import { CanvasCtxMock } from "test/components/spinningWheel/canvasCtxMock";
+import { describe, expect, it } from "vitest";
+import { Pins } from "@/components/spinningWheel/pins";
 
 describe("Pins", () => {
     const propDefaults = {
@@ -70,6 +69,7 @@ describe("Pins", () => {
         const ctx: any = new CanvasCtxMock();
         const drawProps = {
             ...defaultDrawProps,
+            // biome-ignore lint/suspicious/noTsIgnore: ctx is typed any here, so @ts-expect-error would be reported unused
             //@ts-ignore
             ctx: ctx,
         };
@@ -90,6 +90,7 @@ describe("Pins", () => {
             const ctx: any = new CanvasCtxMock();
             const drawProps = {
                 ...defaultDrawProps,
+                // biome-ignore lint/suspicious/noTsIgnore: ctx is typed any here, so @ts-expect-error would be reported unused
                 //@ts-ignore
                 ctx: ctx,
             };

@@ -2,10 +2,10 @@
 import { reactive } from "vue";
 
 import XCircleIcon from "@/components/icons/XCircleIcon.vue";
-import { TypeaheadController } from "@/components/typeahead/controller";
 import type { TypeaheadControllerProps } from "@/components/typeahead/controller";
-import { SimpleTypeaheadEngine } from "@/components/typeahead/engine";
+import { TypeaheadController } from "@/components/typeahead/controller";
 import type { SimpleTypeaheadEngineProps, TypeaheadEngine } from "@/components/typeahead/engine";
+import { SimpleTypeaheadEngine } from "@/components/typeahead/engine";
 
 type SearchWithTypeaheadControllerProps<E extends TypeaheadEngine> = Omit<TypeaheadControllerProps<E>, "engine">;
 

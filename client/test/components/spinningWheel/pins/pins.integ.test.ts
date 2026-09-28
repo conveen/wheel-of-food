@@ -1,10 +1,10 @@
 // @ts-nocheck
-import { describe } from "vitest";
 
-import { Pins } from "@/components/spinningWheel/pins";
-import type { DrawPinsProps, PinsProps } from "@/components/spinningWheel/pins";
 import { CanvasCtxMock, compareCtxMockMethodCalls } from "test/components/spinningWheel/canvasCtxMock";
 import { Winwheel } from "test/components/spinningWheel/Winwheel.mjs";
+import { describe } from "vitest";
+import type { DrawPinsProps, PinsProps } from "@/components/spinningWheel/pins";
+import { Pins } from "@/components/spinningWheel/pins";
 
 function genPinsAndWinwheelFromProps(
     pinsProps: PinsProps,

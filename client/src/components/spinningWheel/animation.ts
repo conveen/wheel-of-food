@@ -1,8 +1,8 @@
-import gsap from "gsap";
+import type gsap from "gsap";
 
 import type { Segment } from "./segment";
-import * as utils from "./utils";
 import type { VoidFunc } from "./utils";
+import * as utils from "./utils";
 
 export type AnimationType = "spinOngoing" | "spinToStop" | "spinAndBack" | "custom";
 

@@ -1,10 +1,10 @@
 // @ts-nocheck
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Animation } from "@/components/spinningWheel/animation";
-import type { AnimationProps, SetForTypeProps } from "@/components/spinningWheel/animation";
-import type { SpinToStopTestContext } from "./spinToStopTestContext";
 import { Winwheel } from "test/components/spinningWheel/Winwheel.mjs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AnimationProps, SetForTypeProps } from "@/components/spinningWheel/animation";
+import { Animation } from "@/components/spinningWheel/animation";
+import type { SpinToStopTestContext } from "./spinToStopTestContext";
 
 function compareAnimationToWinwheel(animation: Animation, winwheel: Winwheel, props: AnimationProps): void {
     if (props.clearTheCanvas === undefined) {

@@ -1,5 +1,5 @@
-import * as utils from "./utils";
 import type { VoidFunc } from "./utils";
+import * as utils from "./utils";
 
 export type CssFontWeight = "normal" | "bold" | "bolder" | "lighter" | "number" | "initial" | "inherit";
 
@@ -284,10 +284,10 @@ export class Segment implements SegmentProps {
                 imageDirection === "N"
                     ? this.genImageCoordinatesForNorth(scaledCenterX, scaledCenterY, scaledWidth, scaledHeight)
                     : imageDirection === "S"
-                    ? this.genImageCoordinatesForSouth(scaledCenterX, scaledCenterY, scaledWidth)
-                    : imageDirection === "E"
-                    ? this.genImageCoordinatesForEast(scaledCenterX, scaledCenterY, scaledHeight)
-                    : this.genImageCoordinatesForWest(scaledCenterX, scaledCenterY, scaledWidth, scaledHeight);
+                      ? this.genImageCoordinatesForSouth(scaledCenterX, scaledCenterY, scaledWidth)
+                      : imageDirection === "E"
+                        ? this.genImageCoordinatesForEast(scaledCenterX, scaledCenterY, scaledHeight)
+                        : this.genImageCoordinatesForWest(scaledCenterX, scaledCenterY, scaledWidth, scaledHeight);
 
             props.ctx.save();
             props.ctx.translate(scaledCenterX, scaledCenterY);

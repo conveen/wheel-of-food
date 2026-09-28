@@ -1,7 +1,7 @@
 import type {
+    TypeaheadDatasetSearchResults,
     TypeaheadDatasets,
     TypeaheadEngine,
-    TypeaheadDatasetSearchResults,
     TypeaheadSearchResults,
 } from "@/components/typeahead/engine";
 
@@ -14,8 +14,8 @@ type RecursivePartial<T> = {
     [P in keyof T]?: T[P] extends (infer U)[]
         ? RecursivePartial<U>[]
         : T[P] extends ObjectNotFunction<T[P]>
-        ? RecursivePartial<T[P]>
-        : T[P];
+          ? RecursivePartial<T[P]>
+          : T[P];
 };
 
 export interface TypeaheadControllerUniqueIdentifierOption {

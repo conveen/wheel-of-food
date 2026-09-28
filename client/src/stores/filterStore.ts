@@ -210,9 +210,9 @@ class LocationFilterDatasets {
         restaurant: Restaurant,
         granularity: "city" | "neighborhood" | "state" | "country"
     ): string {
-        if (granularity == "city") {
+        if (granularity === "city") {
             return `${restaurant.city} (${restaurant.state}, ${restaurant.country})`;
-        } else if (granularity == "neighborhood") {
+        } else if (granularity === "neighborhood") {
             return `${restaurant.neighborhood} (${restaurant.city}, ${restaurant.state}, ${restaurant.country})`;
         } else if (granularity === "state") {
             return `${restaurant.state} (${restaurant.country})`;
@@ -321,6 +321,7 @@ function setOrUpdateProperty<V>(
     newValue: V,
     updateFn: (currentValue: V) => V
 ): void {
+    // biome-ignore lint/suspicious/noPrototypeBuiltins: Object.hasOwn() needs an ES2022 lib target, not yet enabled here
     if (!Object.prototype.hasOwnProperty.call(object, property)) {
         object[property] = newValue;
     } else {
@@ -416,6 +417,7 @@ export const useFilterStore = defineStore("filter", {
 
                             // Add restaurant to restaurant group mapping
                             const restaurantGroupId = RestaurantGroup.genIdFromRestaurant(restaurant);
+                            // biome-ignore lint/suspicious/noPrototypeBuiltins: Object.hasOwn() needs an ES2022 lib target, not yet enabled here
                             if (Object.prototype.hasOwnProperty.call(restaurantGroupMap, restaurantGroupId)) {
                                 restaurantGroupMap[restaurantGroupId].addRestaurant(restaurant);
                             } else {

@@ -1,7 +1,6 @@
-import { describe, expect, it } from "vitest";
-
-import * as utils from "@/components/spinningWheel/utils";
 import { Winwheel } from "test/components/spinningWheel/Winwheel.mjs";
+import { describe, expect, it } from "vitest";
+import * as utils from "@/components/spinningWheel/utils";
 
 describe("degreesToRadians", () => {
     it.each([

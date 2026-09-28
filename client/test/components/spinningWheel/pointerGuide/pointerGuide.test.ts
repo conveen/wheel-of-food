@@ -1,7 +1,6 @@
-import { describe, expect, it } from "vitest";
-
-import { PointerGuide } from "@/components/spinningWheel/pointerGuide";
 import { CanvasCtxMock } from "test/components/spinningWheel/canvasCtxMock";
+import { describe, expect, it } from "vitest";
+import { PointerGuide } from "@/components/spinningWheel/pointerGuide";
 
 describe("PointerGuide", () => {
     const propDefaults = {
@@ -38,7 +37,7 @@ describe("PointerGuide", () => {
 
         pointerGuide.draw({
             ...defaultDrawProps,
-            //@ts-ignore
+            //@ts-expect-error
             ctx: ctx,
         });
 
@@ -56,6 +55,7 @@ describe("PointerGuide", () => {
 
         pointerGuide.draw({
             ...defaultDrawProps,
+            // biome-ignore lint/suspicious/noTsIgnore: ctx is typed any here, so @ts-expect-error would be reported unused
             //@ts-ignore
             ctx: ctx,
         });
