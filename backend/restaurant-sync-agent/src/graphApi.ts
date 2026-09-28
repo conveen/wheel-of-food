@@ -61,7 +61,7 @@ export interface GetDriveForUserPrincipalResponse {
     driveType: string;
     createdBy: {
         user: {
-            jdisplayName: string;
+            displayName: string;
         };
     };
     lastModifiedBy: {

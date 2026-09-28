@@ -25,7 +25,7 @@ export async function* genLineIteratorFromRemoteFile(
         const hasNewline = newlinePattern.exec(chunk);
         // If no newline characters in chunk, read the next chunk and append to remainder
         if (!hasNewline) {
-            let remainder = chunk.substr(startIdx);
+            let remainder = chunk.slice(startIdx);
             ({ value: chunk, done: streamIsEmpty } = await reader.read());
             chunk = remainder + (chunk ? textDecoder.decode(chunk, { stream: true }) : "");
             startIdx = newlinePattern.lastIndex = 0;
@@ -36,9 +36,13 @@ export async function* genLineIteratorFromRemoteFile(
         startIdx = newlinePattern.lastIndex;
     }
 
+    // Flush any state the decoder is still holding onto (e.g. a multi-byte
+    // character split across the final chunk boundary) now that the stream has ended.
+    chunk += textDecoder.decode();
+
     // Yield last line if it did not end with newline character
     if (startIdx < chunk.length) {
-        yield chunk.substr(startIdx);
+        yield chunk.slice(startIdx);
     }
 }
 

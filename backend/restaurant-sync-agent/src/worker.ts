@@ -98,6 +98,11 @@ async function syncMasterRestaurantDataFromOneDrive(env: Env): Promise<R2Object>
 
 export default {
     async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
-        await syncMasterRestaurantDataFromOneDrive(env);
+        try {
+            await syncMasterRestaurantDataFromOneDrive(env);
+        } catch (err) {
+            console.error(`Restaurant data sync failed for scheduled cron "${event.cron}":`, err);
+            throw err;
+        }
     },
 };
