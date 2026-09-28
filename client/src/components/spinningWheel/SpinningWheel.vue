@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import "bootstrap";
 import $ from "jquery";
-import { onMounted } from "vue";
+import { onMounted, onUnmounted } from "vue";
 
 import type { SegmentWithIdx } from "@/components/spinningWheel/animation";
 import { Segment } from "@/components/spinningWheel/segment";
@@ -73,7 +73,7 @@ function setWheelSegmentsFromRestaurantGroupsAndDraw() {
         ((filterStore.filteredRestaurantGroups || []) as RestaurantGroup[]).map(
             (restaurantGroup: RestaurantGroup, idx: number) => {
                 const segmentColors = colorPaletteStore.spinningWheel.segmentColors;
-                const fillStyle = segmentColors[(idx + 1) % segmentColors.length];
+                const fillStyle = segmentColors[idx % segmentColors.length];
                 return new Segment({ fillStyle: fillStyle, text: restaurantGroup.name });
             }
         )
@@ -84,6 +84,10 @@ function setWheelSegmentsFromRestaurantGroupsAndDraw() {
 onMounted(() => {
     wheel.setCanvasById(CANVAS_ID);
     setWheelSegmentsFromRestaurantGroupsAndDraw();
+});
+
+onUnmounted(() => {
+    wheel.destroy();
 });
 
 filterStore.$onAction(({ store, name, after }) => {

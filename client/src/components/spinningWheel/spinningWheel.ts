@@ -1,3 +1,7 @@
+/* This module is a TypeScript port of Winwheel.js (https://github.com/zarocknz/javascript-winwheel),
+ * Copyright (c) 2012-2019 Douglas McKechie, licensed under the MIT License.
+ * See client/test/components/spinningWheel/Winwheel.mjs for the original source and full license text.
+ */
 import gsap from "gsap";
 
 import { Animation } from "./animation";
@@ -71,6 +75,7 @@ export interface SpinningWheelProps {
 
 export class SpinningWheel {
     public animation: Animation;
+    private boundResize?: () => void;
     private canvas?: HTMLCanvasElement;
     private ctx?: CanvasRenderingContext2D;
     public clearTheCanvas: boolean;
@@ -141,7 +146,7 @@ export class SpinningWheel {
             this.setCanvasById(props.canvasId);
         }
 
-        const computedDrawWheel = drawWheel ?? this.drawModeIsImage() ? false : true;
+        const computedDrawWheel = drawWheel ?? (this.drawModeIsImage() ? false : true);
         if (computedDrawWheel) {
             this.draw();
         }
@@ -193,8 +198,8 @@ export class SpinningWheel {
             const boundingBox = this.canvas.getBoundingClientRect();
 
             return {
-                x: Math.floor(x - boundingBox.left * (this.canvas.width / boundingBox.width)),
-                y: Math.floor(y - boundingBox.top * (this.canvas.height / boundingBox.height)),
+                x: Math.floor((x - boundingBox.left) * (this.canvas.width / boundingBox.width)),
+                y: Math.floor((y - boundingBox.top) * (this.canvas.height / boundingBox.height)),
             };
         }
 
@@ -327,7 +332,7 @@ export class SpinningWheel {
     }
 
     changeImageForSegment(idx: number, image: string, imageDirection: ImageDirection): void {
-        if (idx > 0 && idx < this.segments.length) {
+        if (idx >= 0 && idx < this.segments.length) {
             this.segments[idx].changeImage(image, imageDirection, () => {
                 const numLoadedSegments = this.segments.filter(
                     (segment) => !utils.isUndefined(segment.imgData?.height)
@@ -551,23 +556,28 @@ export class SpinningWheel {
                     ? this.responsiveState.canvasWidth
                     : windowInnerWidth;
             const percentChange = width / this.responsiveState.canvasWidth;
-            if (percentChange < 1.0) {
-                this.canvas!.width = this.responsiveState.canvasWidth * percentChange;
 
-                if (this.responsiveState.scaleHeight) {
-                    const scaledHeight = this.responsiveState.canvasHeight * percentChange;
-                    const height =
-                        scaledHeight < this.responsiveState.minHeight
-                            ? this.responsiveState.minHeight
-                            : scaledHeight > this.responsiveState.canvasHeight
-                            ? this.responsiveState.canvasHeight
-                            : scaledHeight;
-                    this.canvas!.height = height;
-                }
+            // NOTE: unlike an earlier version of this port, this is intentionally unconditional
+            // (matching upstream Winwheel's winwheelResize, which has no such guard). Gating this
+            // on `percentChange < 1.0` meant the canvas never grew back after shrinking: once the
+            // window shrinks and then grows back to (or past) the original canvas width, `width` is
+            // clamped to `canvasWidth` and `percentChange` is exactly `1.0`, so a `< 1.0` guard would
+            // skip the resize and leave the canvas stuck at its smaller size with a stale scaleFactor.
+            this.canvas!.width = this.responsiveState.canvasWidth * percentChange;
 
-                this.scaleFactor = percentChange;
-                this.draw();
+            if (this.responsiveState.scaleHeight) {
+                const scaledHeight = this.responsiveState.canvasHeight * percentChange;
+                const height =
+                    scaledHeight < this.responsiveState.minHeight
+                        ? this.responsiveState.minHeight
+                        : scaledHeight > this.responsiveState.canvasHeight
+                        ? this.responsiveState.canvasHeight
+                        : scaledHeight;
+                this.canvas!.height = height;
             }
+
+            this.scaleFactor = percentChange;
+            this.draw();
         }
     }
 
@@ -589,12 +599,32 @@ export class SpinningWheel {
             this.responsiveState.canvasHeight = this.canvas!.height;
             this.responsiveState.canvasWidth = this.canvas!.width;
 
-            const thisResize = this.resize.bind(this);
             if (!this.responsiveState.setResponsiveCallbacks) {
-                window.addEventListener("load", (_: Event) => thisResize());
-                window.addEventListener("resize", (_: Event) => thisResize());
+                // Keep a reference to the bound listener (rather than wrapping it in a fresh
+                // arrow function per call) so `destroy()` can actually remove it later --
+                // `removeEventListener` only matches the exact function reference that was added.
+                this.boundResize = this.resize.bind(this);
+                window.addEventListener("load", this.boundResize);
+                window.addEventListener("resize", this.boundResize);
                 this.responsiveState.setResponsiveCallbacks = true;
             }
+        }
+    }
+
+    /* Remove the window "load"/"resize" listeners registered for responsive mode.
+     *
+     * Must be called when a SpinningWheel instance is discarded (e.g. on component unmount),
+     * otherwise every instance created over the app's lifetime leaks a pair of window listeners
+     * that keep referencing it.
+     */
+    destroy(): void {
+        if (this.boundResize) {
+            window.removeEventListener("load", this.boundResize);
+            window.removeEventListener("resize", this.boundResize);
+            this.boundResize = undefined;
+        }
+        if (this.responsiveState) {
+            this.responsiveState.setResponsiveCallbacks = false;
         }
     }
 
