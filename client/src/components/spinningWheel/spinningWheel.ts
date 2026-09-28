@@ -1,12 +1,10 @@
 import gsap from "gsap";
-
-import { Animation } from "./animation";
 import type { AnimationProps, SegmentWithIdx } from "./animation";
-import { Pins } from "./pins";
+import { Animation } from "./animation";
 import type { PinsProps } from "./pins";
-import { PointerGuide } from "./pointerGuide";
+import { Pins } from "./pins";
 import type { PointerGuideProps } from "./pointerGuide";
-import { Segment } from "./segment";
+import { PointerGuide } from "./pointerGuide";
 import type {
     CssFontWeight,
     ImageDirection,
@@ -15,6 +13,7 @@ import type {
     TextDirection,
     TextOrientation,
 } from "./segment";
+import { Segment } from "./segment";
 import * as utils from "./utils";
 
 export type DrawMode = "code" | "image" | "segmentImage";
@@ -141,7 +140,7 @@ export class SpinningWheel {
             this.setCanvasById(props.canvasId);
         }
 
-        const computedDrawWheel = drawWheel ?? this.drawModeIsImage() ? false : true;
+        const computedDrawWheel = (drawWheel ?? this.drawModeIsImage()) ? false : true;
         if (computedDrawWheel) {
             this.draw();
         }
@@ -221,8 +220,8 @@ export class SpinningWheel {
             const scaledOuterRadius = this.outerRadius! * this.scaleFactor;
             const scaledInnerRadius = this.innerRadius * this.scaleFactor;
 
-            let adjacentSideLength;
-            let leftRight;
+            let adjacentSideLength: number;
+            let leftRight: "L" | "R";
             if (canvasCoords.x > scaledCenterX) {
                 adjacentSideLength = canvasCoords.x - scaledCenterX;
                 leftRight = "R";
@@ -231,8 +230,8 @@ export class SpinningWheel {
                 leftRight = "L";
             }
 
-            let oppositeSideLength;
-            let topBottom;
+            let oppositeSideLength: number;
+            let topBottom: "T" | "B";
             if (canvasCoords.y > scaledCenterY) {
                 oppositeSideLength = canvasCoords.y - scaledCenterY;
                 topBottom = "B";
@@ -242,18 +241,18 @@ export class SpinningWheel {
             }
 
             const tanDegrees = (Math.atan(oppositeSideLength / adjacentSideLength) * 180) / Math.PI;
-            const hypotenuseSideLength = Math.sqrt(Math.pow(oppositeSideLength, 2) + Math.pow(adjacentSideLength, 2));
+            const hypotenuseSideLength = Math.sqrt(oppositeSideLength ** 2 + adjacentSideLength ** 2);
             if (hypotenuseSideLength <= scaledInnerRadius || hypotenuseSideLength >= scaledOuterRadius) {
                 return null;
             }
 
-            let locationAngle;
+            let locationAngle: number;
             if (topBottom === "T") {
                 locationAngle = leftRight === "R" ? Math.round(90 - tanDegrees) : Math.round(tanDegrees + 270);
             } else {
                 locationAngle = leftRight === "R" ? Math.round(tanDegrees + 90) : Math.round(90 - tanDegrees + 180);
             }
-            if (this.rotationAngle != 0) {
+            if (this.rotationAngle !== 0) {
                 locationAngle -= this.getRotationPosition();
 
                 if (locationAngle < 0) {
@@ -438,7 +437,7 @@ export class SpinningWheel {
 
     private drawSegmentsImages(): void {
         if (this.hasDrawContext()) {
-            this.segments.forEach((segment) =>
+            this.segments.forEach((segment) => {
                 segment.drawImage({
                     centerX: this.centerX!,
                     centerY: this.centerY!,
@@ -446,15 +445,15 @@ export class SpinningWheel {
                     imageDirection: this.imageDirection,
                     rotationAngle: this.rotationAngle,
                     scaleFactor: this.scaleFactor,
-                })
-            );
+                });
+            });
         }
     }
 
     private drawSegmentsText(): void {
         if (this.hasDrawContext()) {
             this.segments.forEach((segment) => {
-                return segment.drawText({
+                segment.drawText({
                     centerX: this.centerX!,
                     centerY: this.centerY!,
                     ctx: this.ctx!,
@@ -548,8 +547,8 @@ export class SpinningWheel {
                 windowInnerWidth < this.responsiveState.minWidth
                     ? this.responsiveState.minWidth
                     : windowInnerWidth > this.responsiveState.canvasWidth
-                    ? this.responsiveState.canvasWidth
-                    : windowInnerWidth;
+                      ? this.responsiveState.canvasWidth
+                      : windowInnerWidth;
             const percentChange = width / this.responsiveState.canvasWidth;
             if (percentChange < 1.0) {
                 this.canvas!.width = this.responsiveState.canvasWidth * percentChange;
@@ -560,8 +559,8 @@ export class SpinningWheel {
                         scaledHeight < this.responsiveState.minHeight
                             ? this.responsiveState.minHeight
                             : scaledHeight > this.responsiveState.canvasHeight
-                            ? this.responsiveState.canvasHeight
-                            : scaledHeight;
+                              ? this.responsiveState.canvasHeight
+                              : scaledHeight;
                     this.canvas!.height = height;
                 }
 

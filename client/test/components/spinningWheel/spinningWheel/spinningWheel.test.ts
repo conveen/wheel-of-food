@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-
-import { SpinningWheel } from "@/components/spinningWheel/spinningWheel";
-import type { DrawMode } from "@/components/spinningWheel/spinningWheel";
 import type {
     CssFontWeight,
     ImageDirection,
@@ -9,6 +6,8 @@ import type {
     TextDirection,
     TextOrientation,
 } from "@/components/spinningWheel/segment";
+import type { DrawMode } from "@/components/spinningWheel/spinningWheel";
+import { SpinningWheel } from "@/components/spinningWheel/spinningWheel";
 
 describe("SpinningWheel", () => {
     const propStaticDefaults = {

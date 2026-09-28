@@ -1,6 +1,4 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { Animation } from "@/components/spinningWheel/animation";
 import type {
     AnimationDirection,
     AnimationProps,
@@ -8,6 +6,7 @@ import type {
     SegmentWithIdx,
     SetForTypeProps,
 } from "@/components/spinningWheel/animation";
+import { Animation } from "@/components/spinningWheel/animation";
 import type { SpinToStopTestContext } from "./spinToStopTestContext";
 
 describe("Animation", () => {
@@ -178,15 +177,15 @@ function validatePropsForSpinToStop(
 }
 
 describe("Animation.setPropsForSpinToStop", () => {
-    //@ts-ignore
+    //@ts-expect-error
     beforeEach<SpinToStopTestContext>((ctx) => {
-        //@ts-ignore
+        //@ts-expect-error
         ctx.nativeMathRandom = Math.random;
-        //@ts-ignore
+        //@ts-expect-error
         ctx.mathRandomMock = vi.spyOn(Math, "random");
     });
 
-    //@ts-ignore
+    //@ts-expect-error
     afterEach<SpinToStopTestContext>(({ nativeMathRandom }) => {
         vi.resetAllMocks();
         Math.random = nativeMathRandom;
@@ -211,7 +210,7 @@ describe("Animation.setPropsForSpinToStop", () => {
             defaultSetProps,
         ],
     ])("%s", (_testName, props, setProps) => {
-        //@ts-ignore
+        //@ts-expect-error
         it<SpinToStopTestContext>("sets properties correctly", ({ mathRandomMock }) => {
             const animation = new Animation(props);
 
@@ -220,7 +219,7 @@ describe("Animation.setPropsForSpinToStop", () => {
             validatePropsForSpinToStop(animation, props)(setProps);
         });
 
-        //@ts-ignore
+        //@ts-expect-error
         it<SpinToStopTestContext>("is idempotent", ({ mathRandomMock }) => {
             const animation = new Animation(props);
 
@@ -286,15 +285,15 @@ describe("Animation.setPropsForSpinAndBack", () => {
 });
 
 describe("Animation.setPropsForType", () => {
-    //@ts-ignore
+    //@ts-expect-error
     beforeEach<SpinToStopTestContext>((ctx) => {
-        //@ts-ignore
+        //@ts-expect-error
         ctx.nativeMathRandom = Math.random;
-        //@ts-ignore
+        //@ts-expect-error
         ctx.mathRandomMock = vi.spyOn(Math, "random");
     });
 
-    //@ts-ignore
+    //@ts-expect-error
     afterEach<SpinToStopTestContext>(({ nativeMathRandom }) => {
         vi.resetAllMocks();
         Math.random = nativeMathRandom;
@@ -321,7 +320,7 @@ describe("Animation.setPropsForType", () => {
             },
         ],
     ])("when type is %s", (type, validate) => {
-        //@ts-ignore
+        //@ts-expect-error
         it<SpinToStopTestContext>("sets properties correctly", ({ mathRandomMock }) => {
             const props = { type: type as AnimationType };
             const animation = new Animation(props);

@@ -7,9 +7,9 @@ import type { SegmentWithIdx } from "@/components/spinningWheel/animation";
 import { Segment } from "@/components/spinningWheel/segment";
 import { SpinningWheel } from "@/components/spinningWheel/spinningWheel";
 import { useColorPaletteStore } from "@/stores/colorPaletteStore";
+import type { RestaurantGroup } from "@/stores/filterStore";
 import { useFilterStore } from "@/stores/filterStore";
 import { useRestaurantGroupQueueStore } from "@/stores/restaurantGroupQueueStore";
-import type { RestaurantGroup } from "@/stores/filterStore";
 
 interface SpinningWheelProps {
     restaurantGroupModalId: string;
