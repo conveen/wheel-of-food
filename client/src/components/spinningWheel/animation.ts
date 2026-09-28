@@ -1,3 +1,7 @@
+/* This module is a TypeScript port of Winwheel.js (https://github.com/zarocknz/javascript-winwheel),
+ * Copyright (c) 2012-2019 Douglas McKechie, licensed under the MIT License.
+ * See client/test/components/spinningWheel/Winwheel.mjs for the original source and full license text.
+ */
 import gsap from "gsap";
 
 import type { Segment } from "./segment";
@@ -109,7 +113,7 @@ export class Animation {
         utils.setPropertyIfUndefined(this, "yoyo", false);
 
         const _stopAngle = utils.isUndefined(this.stopAngle)
-            ? Math.floor(Math.random() * 359)
+            ? Math.floor(Math.random() * 360)
             : 360 - this.stopAngle! + props.pointerAngle;
         if (this.direction === "anti-clockwise") {
             this.propertyValue = -(this.spins! * 360) - (360 - _stopAngle);

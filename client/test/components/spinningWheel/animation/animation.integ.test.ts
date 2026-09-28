@@ -6,7 +6,12 @@ import type { AnimationProps, SetForTypeProps } from "@/components/spinningWheel
 import type { SpinToStopTestContext } from "./spinToStopTestContext";
 import { Winwheel } from "test/components/spinningWheel/Winwheel.mjs";
 
-function compareAnimationToWinwheel(animation: Animation, winwheel: Winwheel, props: AnimationProps): void {
+function compareAnimationToWinwheel(
+    animation: Animation,
+    winwheel: Winwheel,
+    props: AnimationProps,
+    expectedPropertyValue?: number
+): void {
     if (props.clearTheCanvas === undefined) {
         expect(animation.clearTheCanvas).toBeUndefined();
         expect(winwheel.animation.clearTheCanvas).toBeNull();
@@ -17,7 +22,7 @@ function compareAnimationToWinwheel(animation: Animation, winwheel: Winwheel, pr
     expect(animation.duration).toBe(winwheel.animation.duration);
     expect(animation.easing).toBe(winwheel.animation.easing);
     expect(animation.propertyName).toBe(winwheel.animation.propertyName);
-    expect(animation.propertyValue).toBe(winwheel.animation.propertyValue);
+    expect(animation.propertyValue).toBe(expectedPropertyValue ?? winwheel.animation.propertyValue);
     expect(animation.repeat).toBe(winwheel.animation.repeat);
     expect(animation.spins).toBe(winwheel.animation.spins);
     if (props.stopAngle === undefined) {
@@ -30,14 +35,18 @@ function compareAnimationToWinwheel(animation: Animation, winwheel: Winwheel, pr
     expect(animation.yoyo).toBe(winwheel.animation.yoyo);
 }
 
-function compareAnimationToWinwheelFromProps(props: AnimationProps, setProps: SetForTypeProps): void {
+function compareAnimationToWinwheelFromProps(
+    props: AnimationProps,
+    setProps: SetForTypeProps,
+    expectedPropertyValue?: number
+): void {
     const animation = new Animation(props);
     const winwheel = new Winwheel({ animation: props, ...setProps });
 
     animation.setPropsForType(setProps);
     winwheel.computeAnimation();
 
-    compareAnimationToWinwheel(animation, winwheel, props);
+    compareAnimationToWinwheel(animation, winwheel, props, expectedPropertyValue);
 }
 
 describe("Animation.setPropsForType", () => {
@@ -71,11 +80,30 @@ describe("Animation.setPropsForType", () => {
     ])("matches Winwheel.computeAnimation()", (testName, animationProps, setProps) => {
         it<SpinToStopTestContext>(testName, ({ mathRandomMock }) => {
             const { type } = animationProps;
+            let expectedPropertyValue: number | undefined;
             if (type === "spinToStop") {
                 mathRandomMock.mockImplementation(() => 1);
+
+                // This port intentionally fixes an off-by-one in upstream Winwheel's random
+                // stop-angle range: `Math.floor(Math.random() * 359)` can only ever produce
+                // 0-358, silently making one degree of the wheel unreachable as a stop
+                // position (see animation.ts). With Math.random mocked to 1, upstream computes
+                // stopAngle=359 while this port correctly computes 360, so propertyValue
+                // legitimately diverges from the oracle in exactly this one case (no explicit
+                // stopAngle given). Every other assertion in compareAnimationToWinwheel still
+                // requires exact parity with the oracle.
+                if (animationProps.stopAngle === undefined) {
+                    const spins = animationProps.spins ?? 5;
+                    const direction = animationProps.direction ?? "clockwise";
+                    const correctedStopAngle = 360;
+                    expectedPropertyValue =
+                        direction === "anti-clockwise"
+                            ? -(spins * 360) - (360 - correctedStopAngle)
+                            : spins * 360 + correctedStopAngle;
+                }
             }
 
-            compareAnimationToWinwheelFromProps(animationProps, setProps);
+            compareAnimationToWinwheelFromProps(animationProps, setProps, expectedPropertyValue);
         });
     });
 });

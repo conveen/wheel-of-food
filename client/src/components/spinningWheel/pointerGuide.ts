@@ -1,3 +1,7 @@
+/* This module is a TypeScript port of Winwheel.js (https://github.com/zarocknz/javascript-winwheel),
+ * Copyright (c) 2012-2019 Douglas McKechie, licensed under the MIT License.
+ * See client/test/components/spinningWheel/Winwheel.mjs for the original source and full license text.
+ */
 import * as utils from "./utils";
 
 export interface DrawPointerGuideProps {

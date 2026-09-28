@@ -167,7 +167,11 @@ function validatePropsForSpinToStop(
         expect(animation.repeat).toBe(_props.repeat ?? 0);
         expect(animation.easing).toBe(_props.easing || "Power3.easeOut");
         expect(animation.yoyo).toBe(_props.yoyo ?? false);
-        const stopAngle = _props.stopAngle === undefined ? 359 : 360 - _props.stopAngle + setProps.pointerAngle;
+        // Math.random is mocked to return 1 for this suite; with the corrected
+        // `Math.floor(Math.random() * 360)` formula (see animation.ts), that yields 360,
+        // not upstream Winwheel's 359 (see animation.integ.test.ts for why this port
+        // intentionally diverges from the oracle here).
+        const stopAngle = _props.stopAngle === undefined ? 360 : 360 - _props.stopAngle + setProps.pointerAngle;
         const spins = _props.spins ?? 5;
         if (animation.direction === "clockwise") {
             expect(animation.propertyValue).toBe(spins * 360 + stopAngle);
