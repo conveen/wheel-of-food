@@ -18,11 +18,15 @@ export interface Env {
  *
  * * Leading and trailing whitespace is stripped from every column.
  * * `mealTypes`: split on comma into an `Array<string>` and remove whitespace from each item.
+ *   An empty cell becomes `[]`, not `null` — the client's `Restaurant.mealTypes` type is
+ *   never nullable, and `filterStore.matchesMealTypesFilter` throws on `null`.
  * * `labels`: split on comma into an `Array<string>` and remove whitespace from each item.
+ *   An empty cell becomes `[]`, not `null`, for the same reason (`Restaurant.labels` is
+ *   never nullable).
  */
 function transformCsvValue(columnName: csv.RawCsvValue, value: csv.RawCsvValue): csv.TransformCsvValue {
     if (value === null) {
-        return value;
+        return columnName === "mealTypes" || columnName === "labels" ? [] : value;
     }
 
     let transformValue: csv.TransformCsvValue = value.trim();
