@@ -181,13 +181,12 @@ schedule) lives in `backend/restaurant-sync-agent/wrangler.toml` under
 - **Client `public/data/` is gitignored.** The restaurant JSON the app fetches at
   runtime isn't checked in; local dev/tests rely on a fixture being placed there (or
   mocked) — check `client/test/` and CI workflow steps for how that's supplied.
-- **Bootstrap's JS is never loaded — only its CSS, plus a raw jQuery call.**
-  `main.ts` imports only `bootstrap/dist/css/bootstrap.min.css`. Bootstrap 4's own JS
-  (the actual implementation of `.modal("show")`) is never imported. Instead,
-  `RestaurantQueue.vue` and `SpinningWheel.vue` import `jquery` directly and call
-  `$(...).modal("show")`, relying on jQuery's plugin mechanism finding *something*
-  registered under `$.fn.modal` — which only happens if Bootstrap's JS (or an
-  equivalent) has been loaded from somewhere. Worth verifying this actually works at
-  runtime rather than assuming it does.
+- **Bootstrap's JS is loaded by a side-effect import in one component only.**
+  `main.ts` imports just Bootstrap's CSS; Bootstrap 4's JS (which attaches
+  `$.fn.modal`) comes from `import "bootstrap"` in `SpinningWheel.vue`.
+  `RestaurantQueue.vue` also calls `$(...).modal("show")` but never imports Bootstrap
+  itself, so it only works because `SpinningWheel.vue` is bundled. Also,
+  `package.json` pins `bootstrap@^4` but `@types/bootstrap@^5`, so the types describe a
+  different major version than the runtime.
 - **`RestaurantGroup.fromRestaurants` mutates its input** via `Array.prototype.shift()`
   on the caller's array.
