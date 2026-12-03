@@ -1,9 +1,14 @@
 {
-    "extends": "@vue/tsconfig/tsconfig.web.json",
+    "extends": "@vue/tsconfig/tsconfig.dom.json",
     "include": ["env.d.ts", "src/**/*.ts", "src/**/*.vue", "test/**/*.js", "test/**/*.test.ts"],
     "compilerOptions": {
         "allowJs": true,
         "composite": true,
+        // TS 6.0 deprecated `baseUrl` ahead of its planned removal in TS 7.0.
+        // Silence the warning rather than dropping `baseUrl`, since several
+        // test files rely on baseUrl-relative (non-`@/`, non-relative)
+        // imports like "test/components/...".
+        "ignoreDeprecations": "6.0",
         "baseUrl": ".",
         "paths": {
             "@/*": ["./src/*"],

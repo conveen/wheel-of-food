@@ -177,15 +177,11 @@ function validatePropsForSpinToStop(
 }
 
 describe("Animation.setPropsForSpinToStop", () => {
-    //@ts-expect-error
     beforeEach<SpinToStopTestContext>((ctx) => {
-        //@ts-expect-error
         ctx.nativeMathRandom = Math.random;
-        //@ts-expect-error
         ctx.mathRandomMock = vi.spyOn(Math, "random");
     });
 
-    //@ts-expect-error
     afterEach<SpinToStopTestContext>(({ nativeMathRandom }) => {
         vi.resetAllMocks();
         Math.random = nativeMathRandom;
@@ -210,7 +206,6 @@ describe("Animation.setPropsForSpinToStop", () => {
             defaultSetProps,
         ],
     ])("%s", (_testName, props, setProps) => {
-        //@ts-expect-error
         it<SpinToStopTestContext>("sets properties correctly", ({ mathRandomMock }) => {
             const animation = new Animation(props);
 
@@ -219,7 +214,6 @@ describe("Animation.setPropsForSpinToStop", () => {
             validatePropsForSpinToStop(animation, props)(setProps);
         });
 
-        //@ts-expect-error
         it<SpinToStopTestContext>("is idempotent", ({ mathRandomMock }) => {
             const animation = new Animation(props);
 
@@ -285,15 +279,11 @@ describe("Animation.setPropsForSpinAndBack", () => {
 });
 
 describe("Animation.setPropsForType", () => {
-    //@ts-expect-error
     beforeEach<SpinToStopTestContext>((ctx) => {
-        //@ts-expect-error
         ctx.nativeMathRandom = Math.random;
-        //@ts-expect-error
         ctx.mathRandomMock = vi.spyOn(Math, "random");
     });
 
-    //@ts-expect-error
     afterEach<SpinToStopTestContext>(({ nativeMathRandom }) => {
         vi.resetAllMocks();
         Math.random = nativeMathRandom;
@@ -320,7 +310,6 @@ describe("Animation.setPropsForType", () => {
             },
         ],
     ])("when type is %s", (type, validate) => {
-        //@ts-expect-error
         it<SpinToStopTestContext>("sets properties correctly", ({ mathRandomMock }) => {
             const props = { type: type as AnimationType };
             const animation = new Animation(props);
