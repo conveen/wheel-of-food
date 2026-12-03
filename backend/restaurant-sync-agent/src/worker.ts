@@ -1,5 +1,6 @@
 import * as csv from "./csv";
 import * as graphApi from "./graphApi";
+import * as validate from "./validate";
 
 export interface Env {
     AZURE_CLIENT_ID: string;
@@ -80,6 +81,9 @@ async function syncMasterRestaurantDataFromOneDrive(env: Env): Promise<R2Object>
         transformValue: transformCsvValue,
     });
     console.debug(`Parsed ${restaurantData.length} records from the restaurants CSV`);
+
+    // Throws on any invalid row, so the previously published JSON stays in place
+    validate.assertValidRestaurantRecords(restaurantData);
 
     // Push JSON data to bucket
     console.info(`Uploading restaurant data to ${env.ENVIRONMENT} bucket`);
