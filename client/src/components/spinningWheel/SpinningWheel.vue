@@ -6,6 +6,7 @@ import { onMounted, onUnmounted } from "vue";
 import type { SegmentWithIdx } from "@/components/spinningWheel/animation";
 import { Segment } from "@/components/spinningWheel/segment";
 import { SpinningWheel } from "@/components/spinningWheel/spinningWheel";
+import { resolveWinnerByUid } from "@/components/spinningWheel/winner";
 import { useColorPaletteStore } from "@/stores/colorPaletteStore";
 import { useFilterStore } from "@/stores/filterStore";
 import { useRestaurantGroupQueueStore } from "@/stores/restaurantGroupQueueStore";
@@ -22,6 +23,11 @@ const colorPaletteStore = useColorPaletteStore();
 const filterStore = useFilterStore();
 const restaurantGroupQueueStore = useRestaurantGroupQueueStore();
 
+// Restaurant groups the wheel's current segments were built from, keyed by uid.
+// Rebuilt together with the segments so a winner can never be resolved against a
+// different list than the one drawn on the wheel.
+let restaurantGroupsByUid = new Map<string, RestaurantGroup>();
+
 /* Update restaurant group queue when wheel finishes spinning.
  */
 function spinningWheelCallbackFinished(segmentWithIdx: SegmentWithIdx | null): void {
@@ -30,9 +36,8 @@ function spinningWheelCallbackFinished(segmentWithIdx: SegmentWithIdx | null): v
         return;
     }
 
-    const { idx } = segmentWithIdx;
-    const restaurantGroup = filterStore.filteredRestaurantGroups?.at(idx) as RestaurantGroup;
-    if (restaurantGroup !== undefined) {
+    const restaurantGroup = resolveWinnerByUid(segmentWithIdx, restaurantGroupsByUid);
+    if (restaurantGroup !== null) {
         console.debug(`Updating restaurant queue with ${restaurantGroup.name}`);
         restaurantGroupQueueStore.insert(restaurantGroup);
         $(`#${props.restaurantGroupModalId}`).modal("show");
@@ -69,14 +74,14 @@ const wheel = new SpinningWheel(
 );
 
 function setWheelSegmentsFromRestaurantGroupsAndDraw() {
+    const restaurantGroups = (filterStore.filteredRestaurantGroups || []) as RestaurantGroup[];
+    restaurantGroupsByUid = new Map(restaurantGroups.map((restaurantGroup) => [restaurantGroup.uid, restaurantGroup]));
     wheel.setSegments(
-        ((filterStore.filteredRestaurantGroups || []) as RestaurantGroup[]).map(
-            (restaurantGroup: RestaurantGroup, idx: number) => {
-                const segmentColors = colorPaletteStore.spinningWheel.segmentColors;
-                const fillStyle = segmentColors[idx % segmentColors.length];
-                return new Segment({ fillStyle: fillStyle, text: restaurantGroup.name });
-            }
-        )
+        restaurantGroups.map((restaurantGroup: RestaurantGroup, idx: number) => {
+            const segmentColors = colorPaletteStore.spinningWheel.segmentColors;
+            const fillStyle = segmentColors[idx % segmentColors.length];
+            return new Segment({ fillStyle: fillStyle, text: restaurantGroup.name, uid: restaurantGroup.uid });
+        })
     );
     wheel.draw();
 }
