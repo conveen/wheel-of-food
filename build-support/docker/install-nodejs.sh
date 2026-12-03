@@ -22,4 +22,4 @@ apt install -y \
 
 sudo -Hiu $USERNAME bash -c '${HOME}/.asdf/bin/asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git'
 # Version must match .tool-versions
-sudo -Hiu $USERNAME bash -c 'source ${HOME}/.asdf/asdf.sh && ${HOME}/.asdf/bin/asdf install nodejs 18.16.0'
+sudo -Hiu $USERNAME bash -c 'source ${HOME}/.asdf/asdf.sh && ${HOME}/.asdf/bin/asdf install nodejs 22.23.3'
