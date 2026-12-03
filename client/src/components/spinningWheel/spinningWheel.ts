@@ -631,6 +631,7 @@ export class SpinningWheel {
             this.animation.setPropsForType({ pointerAngle: this.pointerAngle });
 
             const tweenProps: gsap.TweenVars = {
+                duration: this.animation.duration,
                 ease: this.animation.easing,
                 onUpdate: this.onUpdateAnimation.bind(this),
                 onComplete: this.onCompleteAnimation.bind(this),
@@ -642,7 +643,7 @@ export class SpinningWheel {
                 tweenProps[this.animation.propertyName!] = this.animation.propertyValue!;
             }
 
-            this.animation.setTween(gsap.to(this, this.animation.duration, tweenProps));
+            this.animation.setTween(gsap.to(this, tweenProps));
         }
     }
 
