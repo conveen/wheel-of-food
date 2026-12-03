@@ -8,6 +8,7 @@ import RestaurantModal from "@/components/RestaurantModal.vue";
 import RestaurantQueue from "@/components/RestaurantQueue.vue";
 import SpinningWheel from "@/components/spinningWheel/SpinningWheel.vue";
 import { useFilterStore } from "@/stores/filterStore";
+import { parseRestaurantData } from "@/stores/restaurantData";
 
 function isLargeDevice(): boolean {
     if (window.matchMedia("(min-width: 992px)").matches) {
@@ -26,8 +27,9 @@ onMounted(() => {
     axios
         .get("/data/restaurants/latest/restaurants.json")
         .then((response) => {
-            filterStore.initializeRestaurants(response.data);
-            console.debug(`${filterStore.restaurants?.length || 0} restaurants loaded`);
+            const { restaurants, skipped } = parseRestaurantData(response.data);
+            filterStore.initializeRestaurants(restaurants);
+            console.debug(`${restaurants.length} restaurants loaded (${skipped} skipped)`);
         })
         .catch((err) => {
             console.error("Failed to load restaurants: ", err);
