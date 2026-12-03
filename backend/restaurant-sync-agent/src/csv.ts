@@ -125,6 +125,18 @@ function genRecordMapFromCsvLine(
     );
 }
 
+interface RowFailure {
+    line: number;
+    message: string;
+}
+
+/* Maximum number of failed records to list in the error thrown by {@link convertRemoteCsvToJson}. */
+const MAX_FAILURES_IN_ERROR = 5;
+
+function countOccurrences(text: string, char: string): number {
+    return text.split(char).length - 1;
+}
+
 /* Props for {@link convertRemoteCsvToJson}.
  */
 export interface ConvertRemoteCsvToJsonProps {
@@ -172,23 +184,62 @@ export async function convertRemoteCsvToJson(props: ConvertRemoteCsvToJsonProps)
     console.debug("Parsed column names:", columnNames);
 
     const records = [];
-    let recordIdx = 0;
+    const failures: RowFailure[] = [];
+
+    // A quoted field may contain embedded newlines, so one logical record can span
+    // several physical lines. Accumulate lines until the quote count is balanced
+    // (an escaped `""` contributes two quotes, so it never flips the state).
+    let pendingLines: string[] = [];
+    let pendingStartLine = 0;
+    let insideQuotes = false;
+    // The header occupies physical line 1
+    let lineNumber = 1;
     for await (const line of csvLineGenerator) {
-        // Skip blank rows (common as a trailing artifact of Excel/Sheets exports)
-        // instead of letting them fail the column-count check below and log a warning.
-        if (line.trim().length === 0) {
-            recordIdx++;
+        lineNumber++;
+
+        if (pendingLines.length === 0) {
+            // Skip blank rows (common as a trailing artifact of Excel/Sheets exports)
+            if (line.trim().length === 0) {
+                continue;
+            }
+            pendingStartLine = lineNumber;
+        }
+
+        pendingLines.push(line);
+        if (countOccurrences(line, quoteChar) % 2 === 1) {
+            insideQuotes = !insideQuotes;
+        }
+        if (insideQuotes) {
             continue;
         }
 
+        // Embedded newlines are normalized to "\n" regardless of the file's line endings
+        const record = pendingLines.join("\n");
+        pendingLines = [];
         try {
             records.push(
-                genRecordMapFromCsvLine(line, delimiter, columnNames, csvValueExtractorPattern, transformValue)
+                genRecordMapFromCsvLine(record, delimiter, columnNames, csvValueExtractorPattern, transformValue)
             );
         } catch (err) {
-            console.warn(`Failed to parse CSV row ${recordIdx}: ${err}`);
+            failures.push({ line: pendingStartLine, message: String(err) });
         }
-        recordIdx++;
+    }
+
+    if (insideQuotes) {
+        throw new Error(
+            `Unterminated quoted field: the record starting on line ${pendingStartLine} opens a quote that is never closed before end of file`
+        );
+    }
+
+    if (failures.length > 0) {
+        // Fail the run instead of silently publishing a restaurant list with missing rows
+        const sample = failures
+            .slice(0, MAX_FAILURES_IN_ERROR)
+            .map((failure) => `line ${failure.line}: ${failure.message}`)
+            .join("; ");
+        const more =
+            failures.length > MAX_FAILURES_IN_ERROR ? `; and ${failures.length - MAX_FAILURES_IN_ERROR} more` : "";
+        throw new Error(`Failed to parse ${failures.length} CSV record(s) (${sample}${more})`);
     }
 
     return records;
