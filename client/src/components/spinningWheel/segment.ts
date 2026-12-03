@@ -117,6 +117,8 @@ export interface SegmentProps {
     textMargin?: number;
     textOrientation?: TextOrientation;
     textStrokeStyle?: string;
+    /* Caller-defined stable identity; the wheel itself never reads it. */
+    uid?: string;
 }
 
 export class Segment implements SegmentProps {
@@ -140,6 +142,7 @@ export class Segment implements SegmentProps {
     textMargin?: number;
     textOrientation?: TextOrientation;
     textStrokeStyle?: string;
+    uid?: string;
 
     constructor(props: SegmentProps) {
         this.endAngle = 0;
@@ -162,6 +165,7 @@ export class Segment implements SegmentProps {
         this.textMargin = props.textMargin;
         this.textOrientation = props.textOrientation;
         this.textStrokeStyle = props.textStrokeStyle;
+        this.uid = props.uid;
     }
 
     changeImage(image: string, imageDirection: ImageDirection, onLoad: VoidFunc): void {
