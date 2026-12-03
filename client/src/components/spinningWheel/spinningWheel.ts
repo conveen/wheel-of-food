@@ -111,6 +111,8 @@ export class SpinningWheel {
 
     constructor(props: SpinningWheelProps, drawWheel?: boolean) {
         this.animation = new Animation(props.animation || {});
+        this.centerX = props.centerX;
+        this.centerY = props.centerY;
         this.clearTheCanvas = props.clearTheCanvas ?? true;
         this.drawMode = props.drawMode || "code";
         this.drawText = props.drawText ?? (this.drawModeIsImage() ? false : true);
