@@ -1,7 +1,6 @@
 name = "restaurant-sync-agent"
 main = "src/worker.ts"
 compatibility_date = "2023-05-15"
-node_compat = false
 send_metrics = false
 
 [env.dev]
