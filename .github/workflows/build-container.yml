@@ -51,7 +51,7 @@ jobs:
 
       # See: https://github.com/docker/build-push-action/blob/master/docs/advanced/cache.md#local-cache
       - name: Configure caching for Docker layers
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         with:
           path: /tmp/.buildx-cache
           key: ${{ runner.os }}-buildx-${{ github.sha }}
