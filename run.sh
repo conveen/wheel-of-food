@@ -11,7 +11,7 @@ set -eu
 if [ -d /build-support ]
 then
     . ~/.bashrc
-    . ${HOME}/.asdf/asdf.sh
+    export PATH="${ASDF_DATA_DIR:-${HOME}/.asdf}/shims:${PATH}"
     BUILD_SUPPORT_ROOT="/build-support"
 else
     BUILD_SUPPORT_ROOT="./build-support"
