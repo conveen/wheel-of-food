@@ -58,7 +58,9 @@ Every buildable directory (`/`, `client/`, `backend/restaurant-sync-agent/`,
 
 - `--container` (often the default) runs the subcommand inside the Docker "build
   container" for reproducibility; `--local` (`-l`) runs it directly on the host.
-  CI always uses `-l`/`--local`.
+  CI (`run-ci.yml`) runs in container mode too, so it uses the same image as local runs;
+  the image is published by `build-container.yml`. Node comes from the hardcoded version in
+  `build-support/docker/install-nodejs.sh`, which must be changed together with `.tool-versions`.
 - Each `run.sh` prints its own subcommands via `-h`/`--help`. Notable ones:
 
 `client/run.sh`:
