@@ -10,7 +10,7 @@ set -eu
 if [ -f /run/running-in-container ]
 then
     . ~/.bashrc
-    . ${HOME}/.asdf/asdf.sh
+    export PATH="${ASDF_DATA_DIR:-${HOME}/.asdf}/shims:${PATH}"
 fi
 BUILD_SUPPORT_ROOT="../../build-support"
 . "${BUILD_SUPPORT_ROOT}/shell/run/config.sh"

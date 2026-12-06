@@ -62,7 +62,7 @@ RUN /tmp/install-aws-cli.sh \
     && rm /tmp/install-aws-cli.sh
 
 
-FROM js_base as build
+FROM js_base AS build
 
 ENTRYPOINT ["./run.sh"]
 

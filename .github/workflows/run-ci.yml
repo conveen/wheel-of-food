@@ -1,0 +1,148 @@
+name: run-ci
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  # Allow another workflow to invoke this one as a reusable workflow
+  workflow_call:
+  # Allow manual runs from the Actions tab
+  workflow_dispatch:
+
+# Default-deny at the workflow level
+permissions: {}
+
+# Collapse superseded runs for the same PR / ref
+concurrency:
+  group: run-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Do not write the GITHUB_TOKEN into .git/config; nothing here pushes,
+          # and this keeps the token out of reach of later steps / build code.
+          persist-credentials: false
+          # Full history so the rebuild step can diff against the base
+          fetch-depth: 0
+
+      # The build container is published to GHCR, so pulling it requires auth.
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The published `:build` image does not reflect changes to the build
+      # container definition (build-support/docker/ and the shell/common scripts
+      # COPY'd into the image), so build it locally when those change (no push);
+      # run.sh then uses this local `:build` tag. The Node version in
+      # .tool-versions must match build-support/docker/install-nodejs.sh, so a
+      # Node version change is covered by this match too.
+      - name: Rebuild build container if build container changed
+        if: github.event_name == 'pull_request'
+        working-directory: .
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          CHANGED="$(git diff --name-only "origin/${BASE_REF}...HEAD")"
+          if grep -Eq '^build-support/(docker|shell/common)/' <<< "${CHANGED}"
+          then
+            echo "Build container changed; building build container locally"
+            ./run.sh build-base
+          else
+            echo "Build container unchanged; using published build container"
+          fi
+
+      # Node comes from asdf (per .tool-versions) inside the build container,
+      # so every command runs there rather than on the host.
+      - name: Install dependencies
+        run: ./run.sh exec npm ci
+
+      - name: Type-check
+        run: ./run.sh check
+
+      - name: Check formatting
+        run: ./run.sh fmt-check
+
+      - name: Lint
+        run: ./run.sh lint
+
+      - name: Run unit tests
+        run: ./run.sh test
+
+      - name: Build
+        run: ./run.sh exec npm run build
+
+  backend:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    defaults:
+      run:
+        working-directory: backend/restaurant-sync-agent
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Full history so the rebuild step can diff against the base
+          fetch-depth: 0
+
+      # The build container is published to GHCR, so pulling it requires auth.
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The published `:build` image does not reflect changes to the build
+      # container definition (build-support/docker/ and the shell/common scripts
+      # COPY'd into the image), so build it locally when those change (no push);
+      # run.sh then uses this local `:build` tag. The Node version in
+      # .tool-versions must match build-support/docker/install-nodejs.sh, so a
+      # Node version change is covered by this match too.
+      - name: Rebuild build container if build container changed
+        if: github.event_name == 'pull_request'
+        working-directory: .
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          CHANGED="$(git diff --name-only "origin/${BASE_REF}...HEAD")"
+          if grep -Eq '^build-support/(docker|shell/common)/' <<< "${CHANGED}"
+          then
+            echo "Build container changed; building build container locally"
+            ./run.sh build-base
+          else
+            echo "Build container unchanged; using published build container"
+          fi
+
+      # Node comes from asdf (per .tool-versions) inside the build container,
+      # so every command runs there rather than on the host.
+      - name: Install dependencies
+        run: ./run.sh exec npm ci
+
+      - name: Type-check
+        run: ./run.sh check
+
+      - name: Check formatting
+        run: ./run.sh fmt-check
+
+      # `lint` is intentionally omitted: it is not wired into this project's own
+      # `run-build` today (see AGENTS.md "Known quirks"), so gating CI on it here
+      # would fail on pre-existing lint issues unrelated to a given change.
+
+      - name: Build (wrangler dry-run)
+        run: ./run.sh exec npm run build
