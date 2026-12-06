@@ -78,19 +78,6 @@ export class RestaurantGroup implements Omit<Restaurant, "neighborhood" | "reser
     private _takesReservations: boolean;
     private _hasWebsite: boolean;
 
-    public static fromRestaurants(restaurants: Restaurant[]): RestaurantGroup {
-        if (!restaurants.length) {
-            throw new Error("Must provide at least one restaurant");
-        }
-
-        const firstRestaurant = restaurants.shift();
-        const restaurantGroup = new RestaurantGroup(firstRestaurant!);
-
-        restaurants.forEach(restaurantGroup.addRestaurant);
-
-        return restaurantGroup;
-    }
-
     /* Generate {@link RestaurantGroup} ID for a restaurant.
      */
     public static genIdFromRestaurant(restaurant: Restaurant): string {
@@ -104,12 +91,15 @@ export class RestaurantGroup implements Omit<Restaurant, "neighborhood" | "reser
 
     /* Generate unique ID for a {@link Restaurant} or {@link RestaurantGroup} at the city granularity.
      *
-     * The ID is of the format `<country>-<state>-<city>-<name>`,
-     * and is guaranteed to be unique for a restaurant (group) at the city granularity.
-     * This means the same {@link Restaurant} across neighborhoods will have the same ID.
+     * Guaranteed to be unique for a restaurant (group) at the city granularity, and stable for the
+     * same {@link Restaurant} across neighborhoods.
+     *
+     * @see https://github.com/conveen/wheel-of-food/issues/105 - a naive `-`-joined string previously
+     * allowed collisions (e.g. `("US","NY","New York","Foo-Bar")` and `("US","NY","New York-Foo","Bar")`
+     * both produced `"US-NY-New York-Foo-Bar"`). JSON-encoding the components avoids that ambiguity.
      */
     private static genUniqueIdAtCityGranularity(country: string, state: string, city: string, name: string): string {
-        return `${country}-${state}-${city}-${name}`;
+        return JSON.stringify([country, state, city, name]);
     }
 
     private static getNeighborhoodLocationFromRestaurant(restaurant: Restaurant): NeighborhoodLocation {
@@ -122,6 +112,7 @@ export class RestaurantGroup implements Omit<Restaurant, "neighborhood" | "reser
 
     constructor(restaurant: Restaurant) {
         this.setRestaurantGroupDataFromRestaurant(restaurant);
+        this.locations = [];
         this._takesReservations = false;
         this._hasWebsite = false;
         this.addRestaurant(restaurant);
@@ -172,9 +163,6 @@ export class RestaurantGroup implements Omit<Restaurant, "neighborhood" | "reser
             this._hasWebsite = true;
         }
 
-        if (this.locations === undefined) {
-            this.locations = [];
-        }
         this.locations.push(RestaurantGroup.getNeighborhoodLocationFromRestaurant(restaurant));
     }
 
@@ -397,6 +385,33 @@ export const useFilterStore = defineStore("filter", {
             );
         },
 
+        /* Whether restaurant matches every filter except cuisine.
+         *
+         * Used to compute the cuisine dropdown's own option list: it must not depend on the
+         * cuisine filter itself, or selecting a cuisine collapses the dropdown down to just that
+         * one option with no way to switch back except clearing it entirely.
+         */
+        matchesFiltersExceptCuisine(restaurant: Restaurant): boolean {
+            return (
+                this.matchesCityNeighborhoodLocationsFilter(restaurant) &&
+                this.matchesMealTypesFilter(restaurant) &&
+                this.matchesPricesFilter(restaurant)
+            );
+        },
+
+        /* Whether restaurant matches every filter except location.
+         *
+         * @see {@link matchesFiltersExceptCuisine} - same rationale, applied to the location
+         * typeahead's dataset instead of the cuisine dropdown's options.
+         */
+        matchesFiltersExceptLocation(restaurant: Restaurant): boolean {
+            return (
+                this.matchesCuisineFilter(restaurant) &&
+                this.matchesMealTypesFilter(restaurant) &&
+                this.matchesPricesFilter(restaurant)
+            );
+        },
+
         /* Apply filters to create the filtered restaurant group list.
          *
          * @see {@link RestaurantGroup}
@@ -406,15 +421,21 @@ export const useFilterStore = defineStore("filter", {
             if (this.restaurants) {
                 console.debug("Applying filters to restaurant list");
                 this.clearCuisineFilterOptions();
+                // Rebuilt from scratch every call (rather than only ever appended to) so stale
+                // terms from a since-changed filter don't linger in the location typeahead.
+                this.locationFilterDatasets = new LocationFilterDatasets();
                 const addOne = genAdder(1);
 
                 this.filteredRestaurantGroups = Object.values(
                     this.restaurants.reduce<Record<string, RestaurantGroup>>((restaurantGroupMap, restaurant) => {
-                        if (this.matchesCurrentFilters(restaurant)) {
-                            // Update cuisine and location filters
+                        if (this.matchesFiltersExceptCuisine(restaurant)) {
                             setOrUpdateProperty<number>(this.cuisineFilterOptions, restaurant.cuisine, 1, addOne);
+                        }
+                        if (this.matchesFiltersExceptLocation(restaurant)) {
                             this.locationFilterDatasets.addRestaurant(restaurant);
+                        }
 
+                        if (this.matchesCurrentFilters(restaurant)) {
                             // Add restaurant to restaurant group mapping
                             const restaurantGroupId = RestaurantGroup.genIdFromRestaurant(restaurant);
                             // biome-ignore lint/suspicious/noPrototypeBuiltins: Object.hasOwn() needs an ES2022 lib target, not yet enabled here
@@ -459,7 +480,7 @@ export const useFilterStore = defineStore("filter", {
         },
 
         clearPrice(): void {
-            if (this.prices.size === 0) {
+            if (this.prices.size > 0) {
                 this.prices.clear();
                 this.applyFilters();
             }
